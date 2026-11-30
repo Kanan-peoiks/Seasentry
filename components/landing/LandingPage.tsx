@@ -12,6 +12,7 @@ import Brand from "@/components/Brand";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import SatelliteScene from "./SatelliteScene";
+import InfoSection from "./InfoSection";
 import CinematicStory, { useCinematicEligible } from "./CinematicStory";
 import { SAR_H, SAR_W, SPILL_1, SPILL_2, toPath } from "./storyImagery";
 import styles from "./landing.module.css";
@@ -21,7 +22,7 @@ const copy = {
     territory: "A clearer view of the Caspian",
     headline: ["Protecting Our Oceans", "From Space"],
     subtitle: "Advanced satellite intelligence for detecting, analyzing, and responding to marine oil spills.", heroPrimary: "Explore Platform", heroSecondary: "Discover How It Works", launch: "Launch Platform",
-    explore: "Explore the workspace", workflow: "How it works", capabilities: "Capabilities", demoNote: "Guest access. No signup. Read-only demo.", humanNote: "Technology detects. People decide.",
+    explore: "Explore the workspace", info: "Contact us", workflow: "How it works", capabilities: "Capabilities", demoNote: "Guest access. No signup. Read-only demo.", humanNote: "Technology detects. People decide.",
     signal: "An observation becomes a decision.", signalBody: "SeaSentry connects what the satellite sees with what your team needs to do next.",
     satelliteTitle: "See the evidence clearly", satelliteBody: "Inspect Sentinel-1 radar imagery, compare the original with the detection overlay, and understand the measured signals.", satelliteTag: "Satellite evidence", original: "Original imagery", overlay: "Detection overlay", radarCredit: "Real radar image: TerraSAR-X, Montara spill, Timor Sea, 2009 · © DLR, CC BY 3.0. Outline drawn for illustration.",
     humanTitle: "Keep the decision human", humanBody: "Confirm, reject or escalate a possible spill. A specialist reviews the evidence before an operational decision.", humanTag: "Specialist review",
@@ -37,7 +38,7 @@ const copy = {
     territory: "Xəzərə daha aydın baxış",
     headline: ["Okeanlarımızı", "Kosmosdan qoruyuruq"],
     subtitle: "Dəniz neft sızmalarını aşkarlamaq, təhlil etmək və onlara cavab vermək üçün qabaqcıl peyk intellekti.", heroPrimary: "Platformanı kəşf et", heroSecondary: "Necə işlədiyini kəşf et", launch: "Platformanı aç",
-    explore: "İş sahəsini aç", workflow: "Necə işləyir", capabilities: "İmkanlar", demoNote: "Qonaq girişi. Qeydiyyatsız. Baxış rejimi.", humanNote: "Texnologiya aşkarlayır. İnsan qərar verir.",
+    explore: "İş sahəsini aç", info: "Əlaqə", workflow: "Necə işləyir", capabilities: "İmkanlar", demoNote: "Qonaq girişi. Qeydiyyatsız. Baxış rejimi.", humanNote: "Texnologiya aşkarlayır. İnsan qərar verir.",
     signal: "Müşahidə qərara çevrilir.", signalBody: "SeaSentry peykin gördüklərini komandanın növbəti addımı ilə əlaqələndirir.",
     satelliteTitle: "Sübutları aydın gör", satelliteBody: "Sentinel-1 radar təsvirlərini yoxla, orijinalı aşkarlama qatı ilə müqayisə et və ölçülmüş göstəriciləri anla.", satelliteTag: "Peyk sübutları", original: "Orijinal təsvir", overlay: "Aşkarlama qatı", radarCredit: "Real radar təsviri: TerraSAR-X, Montara sızması, Timor dənizi, 2009 · © DLR, CC BY 3.0. Kontur illüstrasiya üçün çəkilib.",
     humanTitle: "Qərarı insana saxla", humanBody: "Mümkün sızmanı təsdiq et, rədd et və ya eskalasiya et. Əməliyyat qərarından əvvəl mütəxəssis sübutlara baxır.", humanTag: "Mütəxəssis baxışı",
@@ -103,6 +104,7 @@ export default function LandingPage() {
 
   const openDemo = async () => {
     if (busy) return;
+    if (process.env.NEXT_PUBLIC_DASHBOARD_ENABLED !== "true") { router.push("/coming-soon"); return; }
     setError(null);
     setBusy(true);
     try {
@@ -136,10 +138,10 @@ export default function LandingPage() {
     <header className={styles.header}>
       <div className={styles.navInner}>
         <Link href="/" className={styles.brandLink} aria-label="SeaSentry"><Brand variant="landing" /></Link>
-        <nav className={styles.desktopNav} aria-label={c.nav}><a href="#capabilities">{c.capabilities}</a><a href="#workflow">{c.workflow}</a><a href="https://seasentryinfo.vercel.app" target="_blank" rel="noreferrer">{t.nav.about}</a></nav>
+        <nav className={styles.desktopNav} aria-label={c.nav}><a href="#capabilities">{c.capabilities}</a><a href="#workflow">{c.workflow}</a><a href="#contact">{c.info}</a><a href="https://seasentryinfo.vercel.app" target="_blank" rel="noreferrer">{t.nav.about}</a></nav>
         <div className={styles.navActions}><LanguageToggle size={40} /><ThemeToggle size={40} /><button type="button" className={styles.launchNav} onClick={openDemo} disabled={busy}>{c.launch}<ArrowRight size={15} aria-hidden="true" /></button><Link className={styles.signIn} href="/login">{t.nav.login}<ArrowRight size={15} aria-hidden="true" /></Link><button ref={menuButtonRef} type="button" className={styles.menuButton} aria-expanded={menu} aria-controls="landing-nav" aria-label={menu ? c.closeMenu : c.menu} onClick={() => setMenu(!menu)}>{menu ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}</button></div>
       </div>
-      {menu && <nav id="landing-nav" className={styles.mobileNav} aria-label={c.nav}><a href="#capabilities" onClick={() => setMenu(false)}>{c.capabilities}</a><a href="#workflow" onClick={() => setMenu(false)}>{c.workflow}</a><a href="https://seasentryinfo.vercel.app" target="_blank" rel="noreferrer">{c.about}</a><Link href="/login">{t.nav.login}</Link><Link href="/register">{t.nav.register}</Link></nav>}
+      {menu && <nav id="landing-nav" className={styles.mobileNav} aria-label={c.nav}><a href="#capabilities" onClick={() => setMenu(false)}>{c.capabilities}</a><a href="#workflow" onClick={() => setMenu(false)}>{c.workflow}</a><a href="#contact" onClick={() => setMenu(false)}>{c.info}</a><a href="https://seasentryinfo.vercel.app" target="_blank" rel="noreferrer">{c.about}</a><Link href="/login">{t.nav.login}</Link><Link href="/register">{t.nav.register}</Link></nav>}
     </header>
     <main id="landing-content">
       {story ? <>
@@ -181,8 +183,10 @@ export default function LandingPage() {
         <WorkspacePreview lang={lang} />
       </section>
 
+      <InfoSection lang={lang} />
+
       <section className={styles.finalCta}><div className={styles.finalCtaInner}><div><p className={styles.finalPromise}><ShieldCheck size={17} aria-hidden="true" />{c.humanNote}</p><h2>{c.ready}</h2><p className={styles.finalBody}>{c.readyBody}</p></div><div className={styles.finalActions}>{demoButton(c.launch)}<Link className={styles.registerLink} href="/register">{t.auth.createAccount}<ArrowRight size={15} aria-hidden="true" /></Link></div></div></section>
     </main>
-    <footer className={styles.footer}><div><Link href="/" className={styles.footerBrand} aria-label="SeaSentry"><Brand variant="default" /></Link><p>{c.footer}</p></div><nav aria-label={c.footerNav}><a href="https://seasentryinfo.vercel.app" target="_blank" rel="noreferrer">{c.about}</a><Link href="/login">{t.nav.login}</Link><Link href="/register">{t.nav.register}</Link></nav></footer>
+    <footer className={styles.footer}><div><Link href="/" className={styles.footerBrand} aria-label="SeaSentry"><Brand variant="default" /></Link><p>{c.footer}</p></div><nav aria-label={c.footerNav}><a href="#contact">{c.info}</a><a href="https://seasentryinfo.vercel.app" target="_blank" rel="noreferrer">{c.about}</a><Link href="/login">{t.nav.login}</Link><Link href="/register">{t.nav.register}</Link></nav></footer>
   </div>;
 }

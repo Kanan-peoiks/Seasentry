@@ -271,9 +271,8 @@ export default function CinematicStory({ lang, hero, fallback, onLaunch, busy, e
         const draw2 = smooth(0.515, 0.565, p);
         mask1Ref.current?.style.setProperty("stroke-dashoffset", String(1 - draw1));
         mask2Ref.current?.style.setProperty("stroke-dashoffset", String(1 - draw2));
-        const pulse = 0.85 + Math.sin(t * 2.4) * 0.15;
-        mask1Ref.current?.style.setProperty("fill-opacity", String(smooth(0.53, 0.57, p) * 0.26 * pulse));
-        mask2Ref.current?.style.setProperty("fill-opacity", String(smooth(0.55, 0.59, p) * 0.22 * pulse));
+        mask1Ref.current?.style.setProperty("fill-opacity", String(smooth(0.53, 0.57, p) * 0.18));
+        mask2Ref.current?.style.setProperty("fill-opacity", String(smooth(0.55, 0.59, p) * 0.15));
         if (tagsRef.current) tagsRef.current.style.opacity = String(smooth(0.55, 0.59, p));
       }
 
@@ -389,7 +388,7 @@ export default function CinematicStory({ lang, hero, fallback, onLaunch, busy, e
               <svg className={styles.overlay} viewBox={`0 0 ${SAR_W} ${SAR_H}`} preserveAspectRatio="none">
                 <defs>
                   <pattern id="ss-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-                    <line x1="0" y1="0" x2="0" y2="14" stroke="#00E6E6" strokeWidth="2.5" strokeOpacity=".32" />
+                    <line x1="0" y1="0" x2="0" y2="14" stroke="#D3E2E4" strokeWidth="2" strokeOpacity=".16" />
                   </pattern>
                   <radialGradient id="ss-heat" cx="55%" cy="55%" r="55%">
                     <stop offset="0" stopColor="#F2A93B" stopOpacity=".55" />

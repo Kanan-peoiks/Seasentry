@@ -51,16 +51,14 @@
 .auth-topbar .ui-icon-button { color: var(--text-secondary); border-color: var(--glass-border); background: var(--bg-elevated); }
 .auth-topbar .ui-icon-button:hover:not(:disabled) { color: var(--text-primary); background: var(--surface-muted-hover); }
 .auth-back, .auth-back:hover { color: var(--text-secondary); }
-.auth-layout { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--glass-border); border-radius: 22px; box-shadow: 0 18px 70px rgb(3 35 77 / 8%); }
+.auth-layout { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; border: 1px solid var(--glass-border); border-radius: 10px; }
 .auth-story { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; padding: 44px 40px; background: var(--brand-navy); color: var(--brand-white); overflow: hidden; }
-.auth-story::after { content: ""; position: absolute; right: -110px; bottom: 45px; width: 350px; height: 350px; border: 1px solid rgb(0 184 217 / 18%); border-radius: 50%; box-shadow: 0 0 0 45px rgb(0 184 217 / 4%), 0 0 0 95px rgb(0 184 217 / 3%); pointer-events: none; }
 .auth-story .brand, .auth-story-copy, .auth-story-steps { position: relative; z-index: 1; }
 .auth-story-copy h2 { max-width: 330px; font-size: clamp(30px, 3vw, 42px); line-height: 1.12; letter-spacing: -.045em; font-weight: 600; }
 .auth-story-copy p { max-width: 330px; margin-top: 20px; color: #AFC9DF; font-size: 15px; line-height: 1.7; }
 .auth-story-steps { display: grid; gap: 18px; padding-top: 24px; border-top: 1px solid #24496B; }
 .auth-story-steps span { display: flex; align-items: center; gap: 13px; font-size: 13px; color: #C8DFEC; }
-.auth-story-steps svg { color: #42D1E5; }
-.auth-story-steps span:last-child svg { color: #79D9A7; }
+.auth-story-steps svg { color: #8DB5B8; }
 .auth-card { display: flex; flex-direction: column; justify-content: center; border: 0; border-radius: 0; padding: 44px 40px; box-shadow: none; }
 .auth-card-brand { justify-content: space-between; margin-bottom: 30px; }
 .auth-card-brand .brand-mark { width: 46px; height: 46px; flex-basis: 46px; }
@@ -89,7 +87,7 @@
   .workspace-user { padding-left: 8px; }
   .auth-page { padding: 24px; }
   .auth-page-shell { max-width: 480px; }
-  .auth-layout { display: block; border-radius: 18px; }
+  .auth-layout { display: block; border-radius: 10px; }
   .auth-story { display: none; }
   .auth-card { padding: 32px; }
 }

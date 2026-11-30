@@ -63,6 +63,15 @@ one workspace.
   demo account with one click (no signup) — built for exactly this: someone
   evaluating the product (a judge, a stakeholder) reaching the dashboard
   instantly.
+- **Scroll-driven landing story** (`components/landing/CinematicStory.tsx`)
+  — a three.js Earth and satellite hand off to real, openly licensed imagery:
+  a NASA MODIS view of the Caspian, a TerraSAR-X radar image of the 2009
+  Montara spill with traced detection outlines, a containment-boom photo and
+  two Copernicus Sentinel-1 passes compared with a wipe. Every scene shows
+  its credit on screen; sources and licences are listed in
+  `public/story/CREDITS.md`. Visitors with reduced motion, data saver or no
+  WebGL get the static hero instead, and a "Skip the story" link is always
+  available.
 
 ### Auth & accounts
 - Real registration/login/logout against the backend; JWT stored in an
@@ -79,6 +88,10 @@ one workspace.
 - **Dashboard** — live Caspian Sea map (Leaflet/OpenStreetMap), KPI cards,
   recent incidents, an activity feed, and a real-time sea/weather widget
   (Open-Meteo, no API key required).
+- **Base maps** — the map's Layers menu switches between the street map,
+  an Esri World Imagery satellite mosaic and NASA GIBS daily Terra MODIS
+  true colour (the latest complete day, UTC). The choice is remembered per
+  browser; attribution follows the active layer.
 - **Live incident simulation** — a demo-only trigger (client-side, never
   persisted) that drops a simulated fresh detection onto the map to narrate
   the detect → decide → respond story without waiting for a real one.
@@ -87,8 +100,8 @@ one workspace.
   (`detectionSource: "Manual report"`) — useful standalone today, and a
   stand-in for the ML pipeline until it's wired up.
 - **Incidents workspace** — searchable/filterable table, a detail panel
-  (side-panel or full-page, depending on context) with satellite imagery
-  placeholders, AI confidence gauges, drift/projection charts, source
+  (side-panel or full-page, depending on context) with the scan's SAR tile and
+  detector overlay compared on a draggable divider, AI confidence gauges, drift/projection charts, source
   attribution, and the full human-in-the-loop decision UI.
 - **Spill source back-calculation** — using live wind data and elapsed time
   since detection, the platform estimates the probable upwind rupture point,
@@ -254,6 +267,19 @@ uvicorn app.main:app --reload
 
 API docs (Swagger UI): `http://localhost:8000/docs`.
 
+No Python on the machine? [uv](https://docs.astral.sh/uv/) can provision
+one into the project without admin rights:
+
+```bash
+cd backend
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt   # Windows path
+```
+
+`python -m app.seed` also creates local operator and admin logins and prints
+them. Without a running backend every sign-in, including guest access, fails
+with "Backend not configured".
+
 ### Frontend
 
 ```bash
@@ -358,11 +384,13 @@ step; it deploys straight from the first repo.
 - **Vessels, risk zones, and the activity feed** are deterministic mock data
   (`lib/mock-data.ts`) — no live AIS feed is integrated. Flagged as
   out-of-scope for the current backend unless a specific need comes up.
-- **Satellite imagery in the detail panel** still shows a placeholder
-  SAR/AI-overlay box (`ImagePlaceholder` in `IncidentDetailsPanel.tsx`) —
-  the real tile fetch now exists (`app/satellite.py`, used by `POST
-  /detect`) but its output isn't rendered as an on-screen image anywhere
-  yet, only analyzed.
+- **Satellite imagery in the detail panel** only exists for incidents created
+  by `POST /detect`: the backend stores the Sentinel-1 tile and a copy with
+  the detected bounding box drawn on it. Manual reports and seeded incidents
+  have no imagery and say so.
+- **Landing-page detection numbers** (area, confidence) are illustrative and
+  labelled as such; the imagery behind them is real archive data that is not
+  from the Caspian.
 - **`POST /detect`'s confidence score is a classical CV heuristic, not a
   trained model** — real Sentinel-1 pixels, real threshold/blob analysis
   (`app/spill_detect.py`), but not machine-learned. See

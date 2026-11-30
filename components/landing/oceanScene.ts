@@ -432,61 +432,6 @@ export function createOceanScene(canvas: HTMLCanvasElement, fontFamily: string):
       }
       ctx.restore();
     }
-
-    // ---- scan sweep (screen space) ------------------------------------
-    const scan = smooth(0.32, 0.47, p);
-    const scanVisible = smooth(0.31, 0.35, p) * (1 - smooth(0.47, 0.52, p));
-    if (scanVisible > 0.001) {
-      const fx0 = wide ? W * 0.3 : W * 0.08;
-      const fx1 = W * 0.94;
-      const fy0 = H * 0.1;
-      const fy1 = H * 0.9;
-      const sy = lerp(fy0, fy1, scan);
-      ctx.save();
-      ctx.globalAlpha = scanVisible;
-      const trail = ctx.createLinearGradient(0, sy - 120, 0, sy);
-      trail.addColorStop(0, "rgba(0,197,200,0)");
-      trail.addColorStop(1, "rgba(0,197,200,.2)");
-      ctx.fillStyle = trail;
-      ctx.fillRect(fx0, Math.max(fy0, sy - 120), fx1 - fx0, Math.min(120, sy - fy0));
-      ctx.strokeStyle = "rgba(120,240,240,.95)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(fx0, sy); ctx.lineTo(fx1, sy); ctx.stroke();
-      // swath corners
-      ctx.strokeStyle = "rgba(220,248,250,.9)";
-      ctx.lineWidth = 2;
-      const corner = 22;
-      for (const [cx, cy, dx, dy] of [[fx0, fy0, 1, 1], [fx1, fy0, -1, 1], [fx0, fy1, 1, -1], [fx1, fy1, -1, -1]] as const) {
-        ctx.beginPath(); ctx.moveTo(cx + dx * corner, cy); ctx.lineTo(cx, cy); ctx.lineTo(cx, cy + dy * corner); ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // ---- detection brackets + label (screen space) --------------------
-    const bracket = smooth(0.5, 0.56, p) * (1 - smooth(0.7, 0.74, p));
-    if (bracket > 0.001) {
-      const c = toScreen(SLICK.x, SLICK.y);
-      const hw = 125 * k * shrink + 16;
-      const hh = 72 * k * shrink + 16;
-      ctx.save();
-      ctx.globalAlpha = bracket;
-      ctx.strokeStyle = "#BFF3F7";
-      ctx.lineWidth = 1.6;
-      const len = 16;
-      for (const [sx, sy2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
-        const x = c.x + sx * hw;
-        const y = c.y + sy2 * hh;
-        ctx.beginPath(); ctx.moveTo(x - sx * len, y); ctx.lineTo(x, y); ctx.lineTo(x, y - sy2 * len); ctx.stroke();
-      }
-      ctx.font = `600 12px ${fontFamily}`;
-      const label = "SPILL-DEMO · 0.87";
-      const tw = ctx.measureText(label).width + 16;
-      ctx.fillStyle = "rgba(3,35,77,.92)";
-      ctx.fillRect(c.x - hw, c.y - hh - 28, tw, 22);
-      ctx.fillStyle = "#BFF3F7";
-      ctx.fillText(label, c.x - hw + 8, c.y - hh - 12);
-      ctx.restore();
-    }
   };
 
   return { prepare, draw, resize };

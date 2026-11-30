@@ -1,6 +1,6 @@
 .scene { position: relative; min-width: 0; width: 115%; margin-left: -9%; align-self: center; color: #FBF9F0; }
 .sceneSource { position: absolute; z-index: 2; top: 5%; right: 8%; display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid #365577; border-radius: 5px; background: #03234D99; color: #B6D3E4; font-size: 11px; }
-.sceneSource svg { color: #00B8D9; }
+.sceneSource svg { color: #8DB5B8; }
 .orbitalScene { width: 100%; height: auto; display: block; overflow: visible; }
 .stars { opacity: .65; }
 .satellitePass { transform-origin: 440px 426px; animation: orbitalPass 14s ease-in-out infinite; }
@@ -10,14 +10,14 @@
 .targetRings { transform-origin: 431px 383px; animation: signalRings 14s ease-out infinite; opacity: .25; }
 .observationNote { position: absolute; bottom: 15%; right: 6%; display: flex; align-items: center; gap: 10px; color: #A9CBDC; font-size: 11px; }
 .observationNote > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
-.observationNote svg { color: #00C5C8; }
-.observationLine { width: 30px; height: 1px; background: #00C5C8; opacity: .55; }
+.observationNote svg { color: #8DB5B8; }
+.observationLine { width: 30px; height: 1px; background: #8DB5B8; opacity: .55; }
 .sceneFooter { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 9% 0 15%; margin-top: -13px; position: relative; }
 .sceneFooter > span { color: #89ABC7; font-size: 10px; }
 .sceneFooter > div { display: flex; align-items: center; gap: 6px; }
 .sceneFooter button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #3B5D7E; background: #03234D; color: #B6D3E4; border-radius: 5px; cursor: pointer; }
-.sceneFooter button:hover { color: #00C5C8; border-color: #00C5C8; background: #10365A; }
-.sceneFooter button:focus-visible { outline: 3px solid #00C5C8; outline-offset: 4px; }
+.sceneFooter button:hover { color: #8DB5B8; border-color: #8DB5B8; background: #10365A; }
+.sceneFooter button:focus-visible { outline: 3px solid #8DB5B8; outline-offset: 4px; }
 .reducedNote { color: #89ABC7; font-size: 10px; }
 .scene[data-paused="true"] .satellitePass, .scene[data-paused="true"] .scanBeam, .scene[data-paused="true"] .scanFootprint, .scene[data-paused="true"] .targetRings { animation-play-state: paused; }
 @keyframes orbitalPass { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(9deg); } }

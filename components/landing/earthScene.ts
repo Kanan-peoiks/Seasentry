@@ -49,22 +49,22 @@ function buildSatellite() {
   wrap.position.y = -0.18;
   sat.add(wrap);
 
-  // Solar array texture: dark-blue cells with a brand-cyan sheen on the grid lines.
+  // Solar array texture: near-black cells with a faint metal grid, as panels look in orbit.
   const cells = document.createElement("canvas");
   cells.width = 256;
   cells.height = 128;
   const g = cells.getContext("2d");
   if (g) {
-    g.fillStyle = "#0b3c68";
+    g.fillStyle = "#0e1620";
     g.fillRect(0, 0, 256, 128);
-    g.strokeStyle = "rgba(120,200,225,.55)";
+    g.strokeStyle = "rgba(170,178,186,.22)";
     g.lineWidth = 2;
     for (let x = 0; x <= 256; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); }
     for (let y = 0; y <= 128; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
   }
   const cellTexture = new THREE.CanvasTexture(cells);
   cellTexture.colorSpace = THREE.SRGBColorSpace;
-  const panelMaterial = new THREE.MeshStandardMaterial({ map: cellTexture, metalness: 0.6, roughness: 0.35, side: THREE.DoubleSide });
+  const panelMaterial = new THREE.MeshStandardMaterial({ map: cellTexture, metalness: 0.3, roughness: 0.55, side: THREE.DoubleSide });
 
   for (const side of [-1, 1]) {
     const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.8, 8), frame);
@@ -93,7 +93,7 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.0;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.002, 200);
@@ -114,10 +114,10 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
   const cloudMap = load("/textures/earth_clouds_1024.png", false);
 
   // ---- lighting -----------------------------------------------------------
-  const sun = new THREE.DirectionalLight(0xfff4e6, 3.1);
-  sun.position.set(-2.2, 1.2, 5);
+  const sun = new THREE.DirectionalLight(0xfff6ec, 3.4);
+  sun.position.set(-3.2, 1.1, 3.4);
   scene.add(sun);
-  scene.add(new THREE.AmbientLight(0x3a5f8c, 1.15));
+  scene.add(new THREE.AmbientLight(0x1c2733, 0.35));
 
   // ---- Earth --------------------------------------------------------------
   const earth = new THREE.Group();
@@ -125,18 +125,18 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
   const segments = lowPower ? 64 : 128;
   const globe = new THREE.Mesh(
     new THREE.SphereGeometry(1, segments, segments),
-    new THREE.MeshPhongMaterial({ map: dayMap, specularMap: specMap, specular: new THREE.Color(0x1c2c3a), shininess: 60 }),
+    new THREE.MeshPhongMaterial({ map: dayMap, specularMap: specMap, specular: new THREE.Color(0x2a3440), shininess: 40 }),
   );
   earth.add(globe);
   const clouds = new THREE.Mesh(
     new THREE.SphereGeometry(1.006, segments, segments),
-    new THREE.MeshStandardMaterial({ map: cloudMap, alphaMap: cloudMap, transparent: true, opacity: 0.55, depthWrite: false, roughness: 1, metalness: 0 }),
+    new THREE.MeshStandardMaterial({ map: cloudMap, alphaMap: cloudMap, transparent: true, opacity: 0.8, depthWrite: false, roughness: 1, metalness: 0 }),
   );
   earth.add(clouds);
 
-  // Rayleigh-style rim: bright limb towards the sun, fading to nothing in the dark.
+  // Thin Rayleigh-style limb on the sunlit side, fading to nothing in the dark.
   const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(1.07, 96, 96),
+    new THREE.SphereGeometry(1.025, 96, 96),
     new THREE.ShaderMaterial({
       transparent: true,
       side: THREE.BackSide,
@@ -148,10 +148,10 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
       fragmentShader: `varying vec3 vN; varying vec3 vW; uniform vec3 uSun; uniform float uStrength;
         void main(){
           vec3 view = normalize(cameraPosition - vW);
-          float rim = pow(clamp(0.72 + dot(normalize(vN), view), 0.0, 1.0), 3.2);
-          float lit = clamp(dot(normalize(vW), uSun) * 0.7 + 0.45, 0.0, 1.0);
-          vec3 col = mix(vec3(0.12,0.38,0.85), vec3(0.45,0.78,1.0), rim);
-          gl_FragColor = vec4(col, rim * lit * 1.15 * uStrength);
+          float rim = pow(clamp(0.66 + dot(normalize(vN), view), 0.0, 1.0), 4.2);
+          float lit = clamp(dot(normalize(vW), uSun) * 0.9 + 0.2, 0.0, 1.0);
+          vec3 col = mix(vec3(0.16,0.36,0.72), vec3(0.55,0.75,0.98), rim);
+          gl_FragColor = vec4(col, rim * lit * 1.0 * uStrength);
         }`,
     }),
   );
@@ -159,7 +159,7 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
   const atmosphereUniforms = (atmosphere.material as THREE.ShaderMaterial).uniforms;
 
   // ---- stars --------------------------------------------------------------
-  const starCount = lowPower ? 700 : 1800;
+  const starCount = lowPower ? 350 : 800;
   const starPositions = new Float32Array(starCount * 3);
   const starColors = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
@@ -172,7 +172,7 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
   const starGeometry = new THREE.BufferGeometry();
   starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
   starGeometry.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
-  const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: 0.9, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+  const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: 0.9, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.45, depthWrite: false }));
   scene.add(stars);
 
   // ---- orbit + satellite --------------------------------------------------
@@ -186,8 +186,10 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
     const a = (i / 192) * Math.PI * 2;
     orbitPoints.push(new THREE.Vector3(Math.cos(a) * ORBIT_RADIUS, 0, Math.sin(a) * ORBIT_RADIUS));
   }
-  const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x4fd0e0, transparent: true, opacity: 0.22, depthWrite: false });
-  orbitPlane.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbitPoints), orbitMaterial));
+  const orbitMaterial = new THREE.LineBasicMaterial({ color: 0x4fd0e0, transparent: true, opacity: 0, depthWrite: false });
+  const orbitLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(orbitPoints), orbitMaterial);
+  orbitLine.visible = false;
+  orbitPlane.add(orbitLine);
 
   const satellite = buildSatellite();
   const SAT_SCALE = 0.026;
@@ -246,7 +248,6 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
     const heroOffset = (wide ? 0.78 : 0) * (1 - smooth(0.0, 0.14, progress));
     const heroLift = wide ? 0 : -0.42 * (1 - smooth(0.0, 0.14, progress));
     earth.position.set(heroOffset, heroLift, 0);
-    clouds.position.copy(earth.position);
     atmosphere.position.copy(earth.position);
 
     // World position of the target as the planet turns.
@@ -255,7 +256,7 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
     // Slow, cinematic drift in the opening shot.
     pointerSmooth.lerp(pointer, 0.04);
     const drift = 1 - approach;
-    camStart.set(Math.sin(time * 0.05) * 0.1 + pointerSmooth.x * 0.16 * drift, 0.32 + Math.cos(time * 0.04) * 0.04 + pointerSmooth.y * 0.1 * drift, wide ? 3.7 : 4.5);
+    camStart.set(Math.sin(time * 0.03) * 0.05 + pointerSmooth.x * 0.08 * drift, 0.32 + Math.cos(time * 0.025) * 0.02 + pointerSmooth.y * 0.05 * drift, wide ? 3.7 : 4.5);
     tmp.copy(worldTarget).sub(earth.position).normalize();
     camEnd.copy(earth.position).add(tmp.multiplyScalar(1 + finalDist));
     camera.position.lerpVectors(camStart, camEnd, approach);
@@ -267,9 +268,8 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
     camera.fov = 36 - approach * 12;
     camera.updateProjectionMatrix();
 
-    atmosphereUniforms.uStrength.value = 1 + approach * 0.35;
-    orbitMaterial.opacity = 0.22 * (1 - approach * 0.8);
-    ringMaterial.opacity = smooth(0.18, 0.3, progress) * (0.55 + Math.sin(time * 2.2) * 0.12);
+    atmosphereUniforms.uStrength.value = 1 + approach * 0.2;
+    footprint.visible = false;
     stars.visible = progress < 0.34;
 
     // Satellite along its orbit; during the approach it sweeps through the frame.

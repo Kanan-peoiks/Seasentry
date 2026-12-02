@@ -12,13 +12,13 @@ test("base map switches to daily MODIS and is remembered after reload", async ({
   await page.getByRole("button", { name: /layers/i }).click();
 
   const modisTile = page.waitForRequest(/gibs\.earthdata\.nasa\.gov/);
-  await page.getByRole("radio", { name: "Daily MODIS" }).check({ force: true });
+  await page.getByRole("combobox", { name: "Base map" }).selectOption({ label: "Daily MODIS" });
   await modisTile;
   await expect(page.locator(".leaflet-control-attribution")).toContainText("Terra MODIS");
 
   await page.reload();
   await page.getByRole("button", { name: /layers/i }).click();
-  await expect(page.getByRole("radio", { name: "Daily MODIS" })).toBeChecked();
+  await expect(page.getByRole("combobox", { name: "Base map" })).toHaveValue("modis");
 });
 
 test("SAR evidence compares the original tile with the detector overlay", async ({ page, context }) => {

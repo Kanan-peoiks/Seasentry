@@ -21,8 +21,13 @@ type Props = {
 
 const COLLAPSE_KEY = "seasentry-nav-collapsed";
 
-function readCollapsed() {
-  try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; }
+/** The map page keeps its own preference and starts collapsed, so the map gets the width. */
+const collapseKey = (active: NavId) => (active === "dashboard" ? `${COLLAPSE_KEY}-map` : COLLAPSE_KEY);
+function readCollapsed(active: NavId) {
+  try {
+    const stored = localStorage.getItem(collapseKey(active));
+    return stored === null ? active === "dashboard" : stored === "1";
+  } catch { return active === "dashboard"; }
 }
 
 function SessionGate({ status, onRetry }: { status: "checking" | "unavailable"; onRetry: () => void }) {
@@ -47,7 +52,7 @@ export default function AppShell({ active, children }: Props) {
   const pathname = usePathname();
   const { t } = useLanguage();
   const { status, user, refresh, signOut } = useSession();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(active === "dashboard");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
@@ -57,20 +62,17 @@ export default function AppShell({ active, children }: Props) {
   useEffect(() => {
     // Restoring a per-viewer layout preference from storage after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCollapsed(readCollapsed());
-  }, []);
+    setCollapsed(readCollapsed(active));
+  }, [active]);
 
   useEffect(() => {
     if (status === "unauthenticated" && !signingOut) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [status, signingOut, router, pathname]);
 
-  const toggleMenu = () => {
-    if (window.matchMedia("(max-width: 1023px)").matches) {
-      setDrawerOpen(true);
-      return;
-    }
+  const openDrawer = () => setDrawerOpen(true);
+  const toggleCollapsed = () => {
     setCollapsed((value) => {
-      try { localStorage.setItem(COLLAPSE_KEY, value ? "0" : "1"); } catch { /* Preference only. */ }
+      try { localStorage.setItem(collapseKey(active), value ? "0" : "1"); } catch { /* Preference only. */ }
       return !value;
     });
   };
@@ -94,14 +96,14 @@ export default function AppShell({ active, children }: Props) {
   return (
     <div className="dashboard-shell">
       <a href="#workspace-main" className="skip-link">{t.common.skipToContent}</a>
-      <Header onLogout={handleLogout} signingOut={signingOut} onMenuClick={toggleMenu} menuExpanded={drawerOpen || !collapsed} userName={user.name} userRole={roleLabel[user.role]} />
+      <Header onLogout={handleLogout} signingOut={signingOut} onMenuClick={openDrawer} menuExpanded={drawerOpen} userName={user.name} userRole={roleLabel[user.role]} isAdmin={user.role === "admin"} />
       {signOutError && <div className="session-banner"><Notice tone="error" action={<Button onClick={handleLogout}>{t.session.retry}</Button>}>{t.session.signOutError}</Notice></div>}
       <div className="dashboard-body">
-        <Sidebar active={active} collapsed={collapsed} showAdmin={user.role === "admin"} />
+        <Sidebar active={active} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} />
         <main id="workspace-main" className="dashboard-main" tabIndex={-1}>{children}</main>
       </div>
       <Dialog open={drawerOpen} onClose={() => setDrawerOpen(false)} title="SeaSentry" label={t.sidebar.navigation} variant="drawer">
-        <WorkspaceNav active={active} showAdmin={user.role === "admin"} onNavigate={() => setDrawerOpen(false)} />
+        <WorkspaceNav active={active} onNavigate={() => setDrawerOpen(false)} />
       </Dialog>
     </div>
   );

@@ -169,6 +169,11 @@ def test_detection_result_fields_are_unchanged():
         "mask_fraction",
         "elongation",
         "bbox_px",
+        "texture_pct",
+        "edge_pct",
+        "contrast_pct",
+        "centroid_px",
+        "outline_px",
     ]
 
 
@@ -559,3 +564,45 @@ def test_a_hosted_model_may_return_a_bare_probability(monkeypatch, model_server)
     result = analyze_tile(slick_tile(seed=3)[0], LAT, HALF_WIDTH)
     assert result.found and result.ai_probability == 0.77
     assert result.area_m2 == 1234.5 and result.bbox_px is None
+
+
+# --------------------------------------------------------------------- #
+# dataMask alpha band (4-band tiles from app/satellite.py)
+# --------------------------------------------------------------------- #
+
+
+def with_alpha(png_bytes: bytes, alpha: np.ndarray) -> bytes:
+    rgb = np.asarray(Image.open(io.BytesIO(png_bytes)).convert("RGB"))
+    buf = io.BytesIO()
+    Image.fromarray(np.dstack([rgb, alpha.astype(np.uint8)]), mode="RGBA").save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_alpha_marks_the_swath_edge_not_dark_water():
+    vv, vh, _rng = sea(0)
+    vv[:, :40] = -40.0  # clipped to the dark floor: genuinely very dark water
+    vh[:, :40] = -40.0  # VV-VH = 0 too, so every channel sits at 0
+    alpha = np.full((SIZE, SIZE), 255)
+    alpha[:, -40:] = 0  # outside the swath
+    tile = with_alpha(encode(vv, vh), alpha)
+
+    outside = spill_detect._outside_swath(tile)
+    assert outside is not None
+    assert outside[:, -40:].all() and not outside[:, :-40].any()
+
+    _vv, _vh, floor = spill_detect._decode_bands(tile)
+    assert floor[:, :40].all()  # dark water still counts as dark floor
+    assert not floor[:, -40:].any()  # the swath edge does not
+
+
+def test_three_band_tiles_have_no_swath_mask():
+    vv, vh, _rng = sea(0)
+    assert spill_detect._outside_swath(encode(vv, vh)) is None
+
+
+def test_tile_mostly_outside_the_swath_is_not_analysed():
+    vv, vh, _rng = sea(0)
+    alpha = np.zeros((SIZE, SIZE))
+    alpha[:, : SIZE // 4] = 255
+    result = spill_detect.analyze_tile(with_alpha(encode(vv, vh), alpha), LAT, HALF_WIDTH)
+    assert result.found is False

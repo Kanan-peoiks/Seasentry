@@ -1,8 +1,8 @@
 /* SeaSentry marine design tokens. Legacy aliases keep migrated screens consistent. */
 :root {
   --brand-navy: #03234D;
-  --brand-cyan: #00B8D9;
-  --brand-turquoise: #00C5C8;
+  --brand-cyan: #8DB5B8;
+  --brand-turquoise: #8DB5B8;
   --brand-green: #14885F;
   --brand-white: #FBF9F0;
   color-scheme: light;
@@ -33,10 +33,10 @@
   --header-height: 82px;
   --bg-base-start: #FFFFFF;
   --bg-base-end: #F0F5FA;
-  --accent-teal-glow: rgba(8,127,122,.22);
+  --accent-teal-glow: transparent;
   --shadow-panel: 0 3px 12px rgba(12,33,51,.035);
   --radius-control: 8px;
-  --radius-panel: 14px;
+  --radius-panel: 8px;
   --focus-ring: #007C99;
   --danger-soft: #FBEDEC;
   --warning-soft: #FBF3E2;
@@ -64,29 +64,29 @@
   --glass-border-light: #1B3C5B;
   --surface-muted: #0F3052;
   --surface-muted-hover: #174264;
-  --accent: #35D1E2;
+  --accent: #8DB5B8;
   --accent-soft: #103D53;
-  --accent-teal: #35D1E2;
+  --accent-teal: #8DB5B8;
   --accent-contrast: #061D3B;
   --color-high: #F19893;
   --color-med: #F0CC7C;
   --color-low: #8ED0E5;
-  --color-info: #35D1E2;
+  --color-info: #8DB5B8;
   --color-high-text: #F6AAA5;
   --color-med-text: #F0CC7C;
   --color-low-text: #8ED0E5;
   --bg-base-start: #0B294D;
   --bg-base-end: #061D3B;
-  --accent-teal-glow: rgba(112,209,194,.16);
+  --accent-teal-glow: transparent;
   --shadow-panel: 0 3px 16px rgba(0,0,0,.1);
-  --focus-ring: #35D1E2;
+  --focus-ring: #8DB5B8;
   --danger-soft: #3A2A31;
   --warning-soft: #3A3428;
   --success: #7BDBAB;
   --success-text: #A4EBC5;
   --success-soft: #1E3B33;
   --info-soft: #173A4A;
-  --selected: #35D1E2;
+  --selected: #8DB5B8;
   --selected-soft: #103D53;
   --map-incident-stroke: #061D3B;
 }
@@ -106,29 +106,29 @@
   --glass-border-light: #1B3C5B;
   --surface-muted: #0F3052;
   --surface-muted-hover: #174264;
-  --accent: #35D1E2;
+  --accent: #8DB5B8;
   --accent-soft: #103D53;
-  --accent-teal: #35D1E2;
+  --accent-teal: #8DB5B8;
   --accent-contrast: #061D3B;
   --color-high: #F19893;
   --color-med: #F0CC7C;
   --color-low: #8ED0E5;
-  --color-info: #35D1E2;
+  --color-info: #8DB5B8;
   --color-high-text: #F6AAA5;
   --color-med-text: #F0CC7C;
   --color-low-text: #8ED0E5;
   --bg-base-start: #0B294D;
   --bg-base-end: #061D3B;
-  --accent-teal-glow: rgba(112,209,194,.16);
+  --accent-teal-glow: transparent;
   --shadow-panel: 0 3px 16px rgba(0,0,0,.1);
-  --focus-ring: #35D1E2;
+  --focus-ring: #8DB5B8;
   --danger-soft: #3A2A31;
   --warning-soft: #3A3428;
   --success: #7BDBAB;
   --success-text: #A4EBC5;
   --success-soft: #1E3B33;
   --info-soft: #173A4A;
-  --selected: #35D1E2;
+  --selected: #8DB5B8;
   --selected-soft: #103D53;
   --map-incident-stroke: #061D3B;
 }
@@ -235,7 +235,7 @@ p { overflow-wrap: anywhere; }
 html, body {
   background: var(--bg-base);
   color: var(--text-primary);
-  font-family: var(--font-ui), "IBM Plex Sans", system-ui, sans-serif;
+  font-family: var(--font-ui), Inter, system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -394,13 +394,12 @@ html, body {
 }
 /* ── Dashboard ── */
 .dashboard { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 16px; padding: 16px 24px 24px; }
-.dash-kpis { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
-.dash-kpi { flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 16px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--bg-elevated); }
-.dash-kpi strong { font-size: 24px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.dash-kpi-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
-.dash-kpi-label svg { color: var(--accent); }
-.dash-kpi--high .dash-kpi-label svg { color: var(--color-high-text); }
-.dash-kpi--med .dash-kpi-label svg { color: var(--color-med-text); }
+/* One-line summary under the dashboard heading (replaces the KPI card row). */
+.dash-summary { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; margin: 0; padding: 10px 0; border-top: 1px solid var(--glass-border); border-bottom: 1px solid var(--glass-border); font-size: 13px; }
+.dash-summary > div { display: inline-flex; align-items: baseline; gap: 8px; }
+.dash-summary dt { color: var(--text-secondary); }
+.dash-summary dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dash-summary--high dd { color: var(--color-high-text); }
 .dash-kpi-meta { flex: 1 1 200px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: 12px; color: var(--text-secondary); }
 .dash-main { flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .dashboard--wide .dash-main { flex: 1 1 auto; min-height: 560px; grid-template-columns: minmax(0, 1fr) 340px; }
@@ -475,8 +474,6 @@ html, body {
 .form-span { grid-column: 1 / -1; }
 @media (max-width: 760px) {
   .dashboard { padding: 12px 16px 24px; gap: 12px; }
-  .dash-kpi { flex-basis: calc(50% - 4px); padding: 10px 12px; }
-  .dash-kpi strong { font-size: 20px; }
   .dash-kpi-meta { flex-basis: 100%; justify-content: space-between; }
   .map-frame { min-height: 360px; }
   .map-toolbar-title { flex-basis: 100%; }

@@ -113,6 +113,8 @@ class IncidentCreate(CamelModel):
     contrast_pct: Optional[float] = None
     fetch_ms: Optional[int] = None
     analyze_ms: Optional[int] = None
+    # GeoJSON Polygon of the slick, [lon, lat] order (RFC 7946). Optional.
+    geometry: Optional[dict] = None
 
 
 class IncidentOut(CamelModel):
@@ -139,6 +141,8 @@ class IncidentOut(CamelModel):
     contrast_pct: Optional[float] = None
     fetch_ms: Optional[int] = None
     analyze_ms: Optional[int] = None
+    # GeoJSON Polygon of the slick, [lon, lat] order (RFC 7946). Optional.
+    geometry: Optional[dict] = None
     human_decision: HumanDecision
     human_decision_note: Optional[str] = None
     human_decision_by: Optional[str] = None

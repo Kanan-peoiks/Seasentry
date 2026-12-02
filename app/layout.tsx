@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import "./brand.css";
 import "./workspace.css";
+import "./ops.css";
 import { IncidentStoreProvider } from "@/lib/incident-store";
 import { NO_FLASH_THEME_SCRIPT } from "@/lib/theme";
 import { SessionProvider } from "@/lib/session";
 import ClientPreferences from "@/components/ui/ClientPreferences";
 
-const plex = localFont({
-  src: [
-    { path: "../public/fonts/IBMPlexSans-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../public/fonts/IBMPlexSans-SemiBold.ttf", weight: "600", style: "normal" },
-  ],
-  variable: "--font-ui",
-  display: "swap",
-});
+// One UI typeface. latin-ext carries Azerbaijani letters such as "ə".
+// (PDF exports keep embedding the local IBM Plex files, see lib/pdf.ts.)
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-ui", display: "swap" });
 
 // Absolute base for Open Graph image URLs: the Vercel production domain when deployed, localhost otherwise.
 const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -56,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={plex.variable} suppressHydrationWarning>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         {/* Applies the saved (or OS-preferred) theme before first paint,
             so there's no flash of the wrong theme on load. */}

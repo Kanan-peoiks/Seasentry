@@ -33,7 +33,7 @@ test("dashboard layer menu has no WCAG A/AA violations", async ({ page, context 
   await mockWorkspace(page);
   await page.goto("/dashboard");
   await page.getByRole("button", { name: /layers/i }).click();
-  await expect(page.getByRole("radio", { name: "Satellite" })).toBeAttached();
+  await expect(page.getByRole("combobox", { name: "Base map" })).toBeAttached();
   await expectNoViolations(page);
 });
 

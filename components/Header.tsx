@@ -1,13 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { FlaskConical, LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, FlaskConical, Menu, X } from "lucide-react";
 import Brand from "@/components/Brand";
 import { useIncidentStore } from "@/lib/incident-store";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageToggle from "@/components/ui/LanguageToggle";
 import { useLanguage } from "@/lib/useLanguage";
+import { formatPassUtc, usePasses } from "@/lib/usePasses";
 
 type Props = {
   onLogout?: () => void;
@@ -16,18 +17,8 @@ type Props = {
   signingOut?: boolean;
   userName?: string;
   userRole?: string;
+  isAdmin?: boolean;
 };
-
-const bakuTime = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Baku", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
-function subscribeClock(onChange: () => void) {
-  const id = window.setInterval(onChange, 15_000);
-  return () => window.clearInterval(id);
-}
-
-function LiveClock() {
-  const time = useSyncExternalStore(subscribeClock, bakuTime, () => null);
-  return <span className="workspace-clock" aria-label={time ? `${time} AZT` : undefined}>{time ?? "--:--"} AZT</span>;
-}
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase()).join("") || "?";
@@ -50,43 +41,81 @@ function DemoScenarioControl() {
   }
   return (
     <button type="button" className="demo-control" onClick={simulateLiveIncident} title={t.header.simulateLiveIncident}>
-      <FlaskConical size={15} aria-hidden="true" /><span>{t.header.demoScenario}</span>
+      <FlaskConical size={14} aria-hidden="true" /><span>{t.header.demoScenario}</span>
     </button>
   );
 }
 
-export default function Header({ onLogout, onMenuClick, menuExpanded, signingOut, userName = "", userRole = "" }: Props) {
-  const { t } = useLanguage();
+function LastPass() {
+  const { t, lang } = useLanguage();
+  const passes = usePasses(7);
+  const newest = passes.state === "ok" ? passes.passes[passes.passes.length - 1] : undefined;
+  if (!newest) return null;
+  return (
+    <span className="workspace-pass" title={t.header.lastPassLabel}>
+      <span className="sr-only">{t.header.lastPassLabel}: </span>
+      <time dateTime={newest}>{t.header.lastPass(formatPassUtc(newest, lang))}</time>
+    </span>
+  );
+}
 
+function UserMenu({ userName, userRole, isAdmin, onLogout, signingOut }: Pick<Props, "userName" | "userRole" | "isAdmin" | "onLogout" | "signingOut">) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  return (
+    <div className="user-menu" ref={ref}>
+      <button type="button" className="user-menu-button" aria-expanded={open} aria-controls="user-menu-list" onClick={() => setOpen((v) => !v)}>
+        <span className="workspace-avatar" aria-hidden="true">{initials(userName ?? "")}</span>
+        <span className="user-menu-name">{userName}</span>
+        <span className="sr-only">{t.header.userMenu}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id="user-menu-list" className="user-menu-list">
+          <p className="user-menu-who"><strong>{userName}</strong><span>{userRole}</span></p>
+          <Link href="/settings" onClick={() => setOpen(false)}>{t.sidebar.settings}</Link>
+          {isAdmin && <Link href="/admin" onClick={() => setOpen(false)}>{t.sidebar.admin}</Link>}
+          {onLogout && <button type="button" onClick={onLogout} disabled={signingOut} aria-busy={signingOut || undefined}>{t.header.signOut}</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function Header({ onLogout, onMenuClick, menuExpanded, signingOut, userName = "", userRole = "", isAdmin = false }: Props) {
+  const { t } = useLanguage();
   return (
     <header className="workspace-header">
       <div className="workspace-header-start">
         {onMenuClick && (
-          <button type="button" className="ui-icon-button" aria-label={t.header.toggleNav} aria-expanded={menuExpanded} aria-controls="workspace-nav" onClick={onMenuClick}>
-            <Menu size={19} aria-hidden="true" />
+          <button type="button" className="ui-icon-button workspace-menu-button" aria-label={t.header.toggleNav} aria-expanded={menuExpanded} aria-controls="workspace-nav" onClick={onMenuClick}>
+            <Menu size={18} aria-hidden="true" />
           </button>
         )}
         <Link href="/dashboard" className="workspace-brand" aria-label="SeaSentry">
-          <Brand tagline={t.header.tagline} />
+          <Brand variant="compact" />
+          <strong className="workspace-brand-name" translate="no">SeaSentry</strong>
         </Link>
+        <LastPass />
       </div>
-
       <div className="workspace-header-actions">
-        <LiveClock />
         <DemoScenarioControl />
         <LanguageToggle />
-        <ThemeToggle />
-        {userName && (
-          <div className="workspace-user">
-            <span className="workspace-avatar" aria-hidden="true">{initials(userName)}</span>
-            <span className="workspace-user-copy"><strong>{userName}</strong><span>{userRole}</span></span>
-          </div>
-        )}
-        {onLogout && (
-          <button type="button" className="ui-icon-button" onClick={onLogout} disabled={signingOut} aria-busy={signingOut || undefined} title={t.header.signOut} aria-label={t.header.signOut}>
-            <LogOut size={17} aria-hidden="true" />
-          </button>
-        )}
+        <ThemeToggle size={32} />
+        {userName && <UserMenu userName={userName} userRole={userRole} isAdmin={isAdmin} onLogout={onLogout} signingOut={signingOut} />}
       </div>
     </header>
   );

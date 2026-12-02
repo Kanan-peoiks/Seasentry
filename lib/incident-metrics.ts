@@ -36,6 +36,8 @@ export function incidentProvenance(incident: Incident, lang: "en" | "az") {
   if (incident.id === "inc-live") return lang === "az" ? "Demo ssenarisi" : "Demo scenario";
   if (incident.detectionSource === "Manual report") return lang === "az" ? "Əl ilə bildiriş" : "Manual report";
   if (isMeasuredScan(incident)) return lang === "az" ? "SAR ölçməsi" : "SAR scan";
+  if (incident.detectionSource === "Sentinel-1 SAR (visual review)" && incident.sarImageBase64) return lang === "az" ? "Radar təsviri, vizual baxış" : "Radar image, visual review";
+  if (incident.detectionSource === "Example data") return lang === "az" ? "Nümunə məlumat" : "Example data";
   return lang === "az" ? "Demo / təsvir yoxdur" : "Demo / no imagery";
 }
 

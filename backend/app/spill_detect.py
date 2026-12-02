@@ -44,6 +44,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+from app import geo
+
 logger = logging.getLogger("seasentry.spill_detect")
 
 METERS_PER_DEG_LAT = 111_320
@@ -204,13 +206,19 @@ class DetectionResult:
     texture_pct: float = 0.0
     edge_pct: float = 0.0
     contrast_pct: float = 0.0
+    # The blob itself, in the same pixel space as bbox_px (row, col; pixel
+    # centres at +0.5): its centre of mass and its simplified outer outline.
+    # routers/detect.py turns both into lon/lat with the tile's geotransform
+    # (app/geo.py), so the incident sits on the slick, not on the clicked point.
+    centroid_px: tuple[float, float] | None = None
+    outline_px: list[tuple[float, float]] | None = None
 
 
 def analyze_tile(png_bytes: bytes, lat: float, half_width_deg: float) -> DetectionResult:
     """Score the most oil-like dark region in a Sentinel-1 tile.
 
-    `png_bytes` is what app/satellite.py returns (3-band VV/VH/contrast,
-    dB-scaled); `lat` and `half_width_deg` give the tile its real-world
+    `png_bytes` is what app/satellite.py returns (VV/VH/contrast, dB-scaled,
+    plus a dataMask alpha band; older 3-band tiles still work); `lat` and `half_width_deg` give the tile its real-world
     scale so pixel counts become m². Returns found=False when there is
     nothing worth showing a human at all — a low-confidence find is still
     returned as found=True, and routers/detect.py's threshold decides
@@ -226,13 +234,17 @@ def analyze_tile(png_bytes: bytes, lat: float, half_width_deg: float) -> Detecti
     vv_db, vh_db, nodata = _decode_bands(png_bytes)
     height, width = vv_db.shape
     total_px = height * width
+    outside = _outside_swath(png_bytes)
 
-    if nodata.mean() > _MAX_NODATA_FRACTION:
+    if (nodata if outside is None else outside).mean() > _MAX_NODATA_FRACTION:
         # Mostly outside the radar swath — there is no scene to analyze, and
         # "no spill found" would be a lie about coverage we don't have.
         return DetectionResult(found=False)
 
     water = _water_mask(vv_db, vh_db)
+    if outside is not None:
+        # With a real dataMask, the swath edge is known: never call it water.
+        water &= ~outside
     water_px = int(water.sum())
     if water_px < total_px * _MIN_WATER_FRACTION:
         return DetectionResult(found=False)  # harbour/coast tile, mostly land
@@ -279,6 +291,8 @@ def analyze_tile(png_bytes: bytes, lat: float, half_width_deg: float) -> Detecti
         texture_pct=_feature_to_pct(best["texture_ratio"], 0.15, 0.95, invert=True),
         edge_pct=_feature_to_pct(best["edge_ratio"], 0.5, 3.0),
         contrast_pct=_feature_to_pct(best["contrast_db"], 0.0, 8.0),
+        centroid_px=geo.centroid_px(best["mask"]),
+        outline_px=geo.outline_px(best["mask"]),
     )
 
 
@@ -303,9 +317,15 @@ def _feature_to_pct(value: float, floor: float, ceiling: float, invert: bool = F
 
 
 def _decode_bands(png_bytes: bytes) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """RGB 0-255 -> (VV dB, VH dB, no-data mask), undoing the evalscript."""
-    image = Image.open(io.BytesIO(png_bytes)).convert("RGB")
-    rgb = np.asarray(image, dtype=np.float32)
+    """RGB 0-255 -> (VV dB, VH dB, all-black mask), undoing the evalscript.
+
+    The third value marks pixels at the evalscript's dark floor. For a
+    4-band tile (alpha = dataMask) it only covers pixels inside the swath,
+    i.e. genuinely very dark water; for an old 3-band tile it also includes
+    no-data, as before. Use _outside_swath() for the swath edge itself."""
+    image = Image.open(io.BytesIO(png_bytes))
+    alpha = np.asarray(image.getchannel("A")) if image.mode == "RGBA" else None
+    rgb = np.asarray(image.convert("RGB"), dtype=np.float32)
 
     def to_db(channel: np.ndarray, db_range: tuple[float, float]) -> np.ndarray:
         low, high = db_range
@@ -317,7 +337,19 @@ def _decode_bands(png_bytes: bytes) -> tuple[np.ndarray, np.ndarray, np.ndarray]
     # it carries no information they don't — it exists for the human eye and
     # for a future 3-channel CNN input, not for this detector.
     nodata = np.all(rgb == 0, axis=2)
+    if alpha is not None:
+        nodata &= alpha > 0
     return vv_db, vh_db, nodata
+
+
+def _outside_swath(png_bytes: bytes) -> np.ndarray | None:
+    """Pixels outside the radar swath, from the dataMask alpha band.
+    None for a 3-band tile, where the swath edge can't be told apart from
+    very dark water."""
+    image = Image.open(io.BytesIO(png_bytes))
+    if image.mode != "RGBA":
+        return None
+    return np.asarray(image.getchannel("A")) == 0
 
 
 def _water_mask(vv_db: np.ndarray, vh_db: np.ndarray) -> np.ndarray:
@@ -514,6 +546,7 @@ def _blob_features(
     perimeter = int(border.sum()) or size_px
 
     return {
+        "mask": blob,
         "size_px": size_px,
         "area_m2": size_px * m2_per_px,
         "bbox_px": (int(ys.min()), int(ys.max()), int(xs.min()), int(xs.max())),
@@ -632,13 +665,23 @@ _MODEL_TOKEN = os.getenv("SPILL_MODEL_TOKEN", "").strip()
 _MODEL_TIMEOUT_S = float(os.getenv("SPILL_MODEL_TIMEOUT_S", "8"))
 
 
+def _rgb_png(png_bytes: bytes) -> bytes:
+    image = Image.open(io.BytesIO(png_bytes))
+    if image.mode == "RGB":
+        return png_bytes
+    buf = io.BytesIO()
+    image.convert("RGB").save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def _remote_inference(
     png_bytes: bytes, lat: float, half_width_deg: float
 ) -> DetectionResult | None:
     """Returns None on any problem, meaning "use the local detector"."""
     payload = json.dumps(
         {
-            "imagePngBase64": base64.b64encode(png_bytes).decode("ascii"),
+            # The hosted model's contract is a 3-band image: drop the alpha.
+            "imagePngBase64": base64.b64encode(_rgb_png(png_bytes)).decode("ascii"),
             "lat": lat,
             "halfWidthDeg": half_width_deg,
         }
@@ -681,6 +724,10 @@ def _remote_inference(
     height, width = mask.shape
     ys, xs = np.nonzero(mask)
     size_px = int(mask.sum())
+    # Outline the largest connected region; a model mask can be speckled.
+    labeled, count = ndimage.label(mask, structure=np.ones((3, 3)))
+    sizes = ndimage.sum(mask, labeled, index=range(1, count + 1))
+    main = labeled == (int(np.argmax(sizes)) + 1)
     return DetectionResult(
         found=True,
         area_m2=float(
@@ -690,4 +737,6 @@ def _remote_inference(
         mask_fraction=float(round(size_px / (height * width), 5)),
         elongation=float(round(_elongation(ys, xs), 2)),
         bbox_px=(int(ys.min()), int(ys.max()), int(xs.min()), int(xs.max())),
+        centroid_px=geo.centroid_px(main),
+        outline_px=geo.outline_px(main),
     )

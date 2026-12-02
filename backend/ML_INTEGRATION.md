@@ -13,8 +13,10 @@ trained model.** Nothing else in the backend needs to change for that.
      specific date range picked in the dashboard's date fields — otherwise
      the most recent pass in the last 30 days) from the Copernicus Data
      Space Ecosystem / Sentinel Hub (`app/satellite.py`, `fetch_sar_tile`)
-     — a real 512×512 **3-band image**, not a mock: R=VV, G=VH, B=VV-VH
-     contrast, all dB-scaled (see `_EVALSCRIPT` in that file for why —
+     — a real 512×512 image, not a mock: R=VV, G=VH, B=VV-VH contrast,
+     all dB-scaled, plus an alpha band with Sentinel Hub's `dataMask`
+     (0 outside the radar swath). It is terrain-corrected (orthorectified
+     sigma0) (see `_EVALSCRIPT` in that file for why —
      short version: VH cross-polarization is more oil-discriminative than
      VV alone, and dB scaling compresses radar's huge dynamic range into a
      usable 8-bit range). If your model wants different bands/scaling,
@@ -110,8 +112,10 @@ Render's free tier (what `seasentry-api` runs on) has limited CPU/RAM and
 ## 5. Existing pieces you can reuse
 
 - **`app/satellite.py`'s `fetch_sar_tile(lat, lng, half_width_deg)`** — the
-  real image fetch. Returns raw PNG bytes (3-band VV/VH/contrast, dB-scaled
-  — see section 1). If your model wants different bands/scaling or a
+  real image fetch. Returns raw PNG bytes (VV/VH/contrast, dB-scaled, plus
+  a `dataMask` alpha band — see section 1). The hosted-model hook
+  (`SPILL_MODEL_URL`) still receives a 3-band RGB image; the alpha is
+  dropped before sending. If your model wants different bands/scaling or a
   larger tile, this is the one place to change the Process API request.
 - **`detectionSource`** is already set to `"Sentinel-1 SAR"` for anything
   this pipeline creates (as opposed to `"Manual report"`, which the

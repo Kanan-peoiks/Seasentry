@@ -72,6 +72,10 @@ class Incident(Base):
     contrast_pct = Column(Float, nullable=True)
     fetch_ms = Column(Integer, nullable=True)
     analyze_ms = Column(Integer, nullable=True)
+    # GeoJSON Polygon ([lon, lat] order) of the detected slick outline, from
+    # the detector's mask through the tile's geotransform (app/geo.py). Null
+    # when no outline was measured (seeded and manually reported incidents).
+    geometry = Column(JSON, nullable=True)
 
 
 class ScanLog(Base):

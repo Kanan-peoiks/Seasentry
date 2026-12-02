@@ -24,6 +24,7 @@ import type {
   HumanDecision,
   Incident,
   IncidentStatus,
+  PolygonGeometry,
   ReviewStatus,
 } from "@/lib/types";
 import { useSession } from "@/lib/session";
@@ -58,6 +59,11 @@ function makeLiveIncident(): Incident {
   });
 }
 
+function isPolygon(value: unknown): value is PolygonGeometry {
+  const g = value as PolygonGeometry | null;
+  return Boolean(g && g.type === "Polygon" && Array.isArray(g.coordinates?.[0]) && g.coordinates[0].length >= 4);
+}
+
 /** Backend IncidentOut fields are mostly nullable for future ML-created
  * rows; the frontend's Incident type wants plain strings/arrays, so fill
  * sane fallbacks here rather than loosening the shared type. */
@@ -86,6 +92,7 @@ function normalizeIncident(raw: Record<string, unknown>): Incident {
     contrastPct: typeof raw.contrastPct === "number" ? raw.contrastPct : undefined,
     fetchMs: typeof raw.fetchMs === "number" ? raw.fetchMs : undefined,
     analyzeMs: typeof raw.analyzeMs === "number" ? raw.analyzeMs : undefined,
+    geometry: isPolygon(raw.geometry) ? raw.geometry : undefined,
     humanDecision: (raw.humanDecision as HumanDecision) ?? "pending",
     humanDecisionNote: (raw.humanDecisionNote as string | undefined) ?? undefined,
     humanDecisionBy: (raw.humanDecisionBy as string | undefined) ?? undefined,

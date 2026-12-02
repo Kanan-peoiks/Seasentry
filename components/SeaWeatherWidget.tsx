@@ -134,7 +134,7 @@ export default function SeaWeatherWidget({ lat, lng, label }: Props) {
             {metrics.map((m) => (
               <div key={m.id} id={`sea-weather-${m.id}`} className={`weather-metric${m.level ? ` weather-metric--${m.level}` : ""}`}>
                 <span className="weather-metric-label">{m.icon}{m.label}</span>
-                <span className="weather-metric-value">
+                <span className={`weather-metric-value${m.value === none ? " weather-metric-value--none" : ""}`}>
                   {m.value}
                   {m.level && <TriangleAlert size={14} aria-label={m.level === "crit" ? "High" : "Elevated"} />}
                 </span>

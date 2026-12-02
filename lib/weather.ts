@@ -220,3 +220,36 @@ export async function getCurrentConditions(lat: number, lng: number, signal?: Ab
     fetchedAt: Date.now(),
   };
 }
+
+// ── Surface current at an incident's time (incident drawer) ──
+
+export type CurrentAt = { speedKt: number; towardDeg: number; sourceTimestamp: string; staleMinutes: number };
+
+const KMH_TO_KT = 0.539957;
+
+/** Open-Meteo marine surface current for the hour closest to `timestampIso`
+ * (direction is where the water flows *to*). */
+export async function getCurrentAt(lat: number, lng: number, timestampIso: string, signal?: AbortSignal): Promise<WeatherLookup<CurrentAt>> {
+  try {
+    const url = new URL("https://marine-api.open-meteo.com/v1/marine");
+    url.searchParams.set("latitude", String(lat));
+    url.searchParams.set("longitude", String(lng));
+    url.searchParams.set("hourly", "ocean_current_velocity,ocean_current_direction");
+    url.searchParams.set("past_days", "16");
+    url.searchParams.set("forecast_days", "2");
+    url.searchParams.set("timezone", "UTC");
+    const res = await fetch(url.toString(), { signal });
+    if (!res.ok) return { ok: false, issue: "unavailable" };
+    const hourly = (await res.json())?.hourly;
+    const match = findClosestHourly(hourly?.time, timestampIso);
+    if (!match) return { ok: false, issue: "unavailable" };
+    if (match.staleMinutes > MAX_STALE_MINUTES) return { ok: false, issue: "out-of-coverage" };
+    const speed = toNumber(hourly?.ocean_current_velocity?.[match.idx]);
+    const dir = toNumber(hourly?.ocean_current_direction?.[match.idx]);
+    if (speed === null || dir === null) return { ok: false, issue: "unavailable" };
+    return { ok: true, data: { speedKt: Math.round(speed * KMH_TO_KT * 10) / 10, towardDeg: dir, sourceTimestamp: utcIso(hourly.time[match.idx]), staleMinutes: match.staleMinutes } };
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return { ok: false, issue: "unavailable" };
+  }
+}

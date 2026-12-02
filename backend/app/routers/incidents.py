@@ -112,6 +112,7 @@ def create_incident_row(db: Session, payload: schemas.IncidentCreate) -> models.
         contrast_pct=payload.contrast_pct,
         fetch_ms=payload.fetch_ms,
         analyze_ms=payload.analyze_ms,
+        geometry=payload.geometry,
         human_decision="pending",
         review_status="PENDING",
         response_status="Newly detected — awaiting review",

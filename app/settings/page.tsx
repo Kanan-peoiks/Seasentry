@@ -11,9 +11,9 @@ import type { AuthUser } from "@/lib/auth";
 import { useSession } from "@/lib/session";
 import { useLanguage } from "@/lib/useLanguage";
 
-export default function AccountPage() {
+export default function SettingsPage() {
   return (
-    <AppShell active="account">
+    <AppShell active="settings">
       <AccountContent />
     </AppShell>
   );

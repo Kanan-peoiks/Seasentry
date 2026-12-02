@@ -35,7 +35,11 @@ export type SpillSource =
   | "Illegal dumping"
   | "Unknown / natural seep";
 
-export type DetectionSource = "Sentinel-1 SAR" | "Optical satellite" | "Manual report";
+/** "Sentinel-1 SAR" = scanned by the detector; "(visual review)" = flagged by a person looking at a real pass; "Example data" = seed records. */
+export type DetectionSource = "Sentinel-1 SAR" | "Sentinel-1 SAR (visual review)" | "Optical satellite" | "Manual report" | "Example data";
+
+/** GeoJSON Polygon, [lng, lat] order (RFC 7946). */
+export type PolygonGeometry = { type: "Polygon"; coordinates: number[][][] };
 
 export type Incident = {
   id: string;
@@ -81,6 +85,9 @@ export type Incident = {
   contrastPct?: number;
   fetchMs?: number;
   analyzeMs?: number;
+  /** Measured slick outline from the detector (POST /detect), georeferenced
+   * through the SAR tile's geotransform. Undefined when no outline exists. */
+  geometry?: PolygonGeometry;
   humanDecision: HumanDecision;
   humanDecisionNote?: string;
   humanDecisionBy?: string;

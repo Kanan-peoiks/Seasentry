@@ -1,6 +1,6 @@
 // ============================================================
 // Map background preference — the operator's last choice of base
-// map (street map, satellite mosaic or daily MODIS), persisted in
+// map (dark ocean map, Esri Ocean, satellite mosaic or daily MODIS), persisted in
 // localStorage and read through useSyncExternalStore like the theme.
 // ============================================================
 
@@ -12,7 +12,7 @@ const BASEMAP_CHANGE_EVENT = "seasentry-basemap-change";
 export function getStoredBasemap(): Basemap {
   try {
     const raw = localStorage.getItem(BASEMAP_STORAGE_KEY);
-    return raw === "satellite" || raw === "modis" ? raw : "map";
+    return raw === "satellite" || raw === "modis" || raw === "ocean" ? raw : "map";
   } catch { return "map"; }
 }
 

@@ -199,7 +199,9 @@ export const HUMAN_DECISION_LABEL: Record<string, string> = {
   resolved: "Resolved — cleanup complete",
 };
 
+/** "—" when no area was measured (0 or missing), never a misleading "0 m²". */
 export function formatAreaM2(m2: number): string {
+  if (!Number.isFinite(m2) || m2 <= 0) return "—";
   return `${m2.toLocaleString("en-US")} m²`;
 }
 

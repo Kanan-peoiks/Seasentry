@@ -161,3 +161,51 @@
 .radarMask { position: absolute; inset: 0; width: 100%; height: 100%; }
 .radarMask path { fill: rgb(141 181 184 / 18%); stroke: #D3E2E4; stroke-width: 5; stroke-linejoin: round; }
 .radarCredit { margin-top: 10px !important; font-size: 11px !important; line-height: 1.5 !important; }
+
+/* ---- real dashboard screenshots (sea breeze stage) ----------------------- */
+.shots { position: relative; padding: clamp(18px, 4vw, 56px) clamp(18px, 4vw, 56px) clamp(70px, 9vw, 120px); border-radius: 24px; overflow: hidden; isolation: isolate; background: linear-gradient(135deg, #2960E0 0%, #1489A8 50%, #12876B 100%); }
+.shots::before { content: ""; position: absolute; inset: -30%; z-index: -1; background: radial-gradient(30% 35% at 20% 25%, rgb(255 255 255 / 35%), transparent 70%), radial-gradient(35% 40% at 85% 80%, rgb(4 25 47 / 45%), transparent 70%), radial-gradient(25% 30% at 70% 15%, rgb(18 135 107 / 60%), transparent 70%); filter: blur(40px); animation: shotsDrift 18s ease-in-out infinite alternate; }
+@keyframes shotsDrift { from { transform: translate3d(-3%, -2%, 0) rotate(0deg); } to { transform: translate3d(3%, 3%, 0) rotate(6deg); } }
+.shotMain, .shotDetail { margin: 0; overflow: hidden; background: #fff; transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.shotMain { position: relative; border-radius: 14px; box-shadow: 0 40px 80px -30px rgb(3 20 40 / 60%); opacity: 0; transform: translateY(40px) scale(.97); }
+.shotBar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; background: #F4F5F7; border-bottom: 1px solid #E5E5E5; }
+.shotBar i { width: 9px; height: 9px; border-radius: 50%; background: #D4D4D8; }
+.shotBar span { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: #fff; color: #737373; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+.shotImg { display: block; width: 100%; height: auto; }
+.shotDetail { position: absolute; right: clamp(10px, 3vw, 40px); bottom: clamp(16px, 3vw, 36px); width: min(46%, 520px); aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid rgb(255 255 255 / 60%); box-shadow: 0 30px 60px -20px rgb(3 20 40 / 65%); opacity: 0; transform: translateY(60px); transition-delay: .25s; }
+/* Crop of the 1568x767 capture: the right third (the detail panel starts at ~72% of the
+   width) from just below the KPI row. Re-check if the dashboard layout changes. */
+.shotDetail .shotImg { width: 300%; max-width: none; transform: translate(-66.7%, -17.5%); }
+.shotCaption { position: absolute; left: clamp(18px, 4vw, 56px); bottom: clamp(18px, 3vw, 34px); display: flex; align-items: center; gap: 10px; max-width: 40%; margin: 0; color: rgb(255 255 255 / 88%); font-size: 13px; line-height: 1.4; }
+.shotCaption span { flex: none; padding: 4px 8px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+.shots[data-shown="true"] .shotMain, .shots[data-shown="true"] .shotDetail { opacity: 1; transform: none; }
+@media (max-width: 700px) {
+  .shots { padding: 14px 14px 64px; border-radius: 16px; }
+  .shotBar { height: 26px; } .shotBar span { display: none; }
+  .shotDetail { width: 62%; right: 10px; bottom: 12px; }
+  .shotCaption { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shots::before { animation: none; }
+  .shotMain, .shotDetail { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---- sea-breeze headline reveal (RevealHeading) -------------------------- */
+/* Gray at rest (≥3:1 for large text), ink once revealed; a bar sweeps each word in turn. */
+.page { --reveal-from: #7D8696; --reveal-bar: var(--ink); }
+:global([data-theme="dark"]) .page { --reveal-from: #6F86A3; }
+.finalCta { --reveal-from: #6F86A3; --reveal-bar: #8DB5B8; }
+.reveal .revealWord { position: relative; color: var(--reveal-from); transition: color .35s ease; transition-delay: calc(var(--wi) * 70ms + 140ms); }
+.reveal .revealWord::after { content: ""; position: absolute; left: -2px; right: -2px; top: 12%; bottom: 8%; border-radius: 3px; background: var(--reveal-bar); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.reveal[data-shown="true"] .revealWord { color: inherit; }
+.reveal[data-shown="true"] .revealWord::after { animation: revealWipe .56s cubic-bezier(.65, 0, .35, 1) both; animation-delay: calc(var(--wi) * 70ms); }
+@keyframes revealWipe {
+  0% { transform: scaleX(0); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+  50.01% { transform: scaleX(1); transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal .revealWord { color: inherit; transition: none; }
+  .reveal .revealWord::after { display: none; }
+}

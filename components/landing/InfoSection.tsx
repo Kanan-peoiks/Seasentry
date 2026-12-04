@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import styles from "./landing.module.css";
+import RevealHeading from "./RevealHeading";
 
 // lucide-react 1.x no longer ships brand icons, so these two are inline.
 function LinkedInIcon() {
@@ -38,7 +39,7 @@ export default function InfoSection({ lang }: { lang: "en" | "az" }) {
 
   return (
     <section id="contact" className={`${styles.section} ${styles.info}`}>
-      <div className={styles.sectionHeading}><h2>{c.title}</h2><p>{c.body}</p></div>
+      <div className={styles.sectionHeading}><RevealHeading text={c.title} /><p>{c.body}</p></div>
       <ul className={styles.contacts}>
         {contacts.map((item) => (
           <li key={item.label}>

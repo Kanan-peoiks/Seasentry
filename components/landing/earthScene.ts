@@ -172,7 +172,7 @@ export function createEarthScene({ canvas, lowPower, onReady }: Options): EarthS
   const starGeometry = new THREE.BufferGeometry();
   starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
   starGeometry.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
-  const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: 0.9, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.45, depthWrite: false }));
+  const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: 1.2, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false }));
   scene.add(stars);
 
   // ---- orbit + satellite --------------------------------------------------

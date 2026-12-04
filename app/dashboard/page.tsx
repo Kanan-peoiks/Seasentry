@@ -2,11 +2,11 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import { Crosshair, X } from "lucide-react";
+import { Crosshair, Eye, MapPinPlus, Radar, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import MapPanel, { DEFAULT_MAP_LAYERS, type AisVessel, type Basemap, type MapHandle, type MapLayerId, type MapLayers, type SarWindow } from "@/components/MapPanel";
 import ManualIncidentForm from "@/components/incidents/ManualIncidentForm";
-import StatusRow from "@/components/ops/StatusRow";
+import StatusRow, { type ListFilter } from "@/components/ops/StatusRow";
 import LayersPanel from "@/components/ops/LayersPanel";
 import MapLegend from "@/components/ops/MapLegend";
 import IncidentList from "@/components/ops/IncidentList";
@@ -75,7 +75,7 @@ function CoordinateForm({ onSubmit }: { onSubmit: (lat: number, lng: number) => 
 }
 
 function DashboardContent() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const m = t.map;
   const params = useSearchParams();
   const { user } = useSession();
@@ -97,6 +97,7 @@ function DashboardContent() {
   const [scanTo, setScanTo] = useState(() => isoDay(Date.now()));
   const [scanFrom, setScanFrom] = useState(() => isoDay(Date.now() - 30 * DAY_MS));
   const [ais, setAis] = useState<Ais>({ state: "idle" });
+  const [listFilter, setListFilter] = useState<ListFilter>("all");
 
   // Auto-refresh while the tab is visible.
   useEffect(() => {
@@ -191,7 +192,7 @@ function DashboardContent() {
   return (
     <div className={`map-page${sheetOpen ? " map-page--sheet-open" : ""}`}>
       <h1 className="sr-only">{t.dashboard.title}</h1>
-      <StatusRow incidents={incidents} loading={loading} lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={() => void reloadIncidents()} />
+      <StatusRow incidents={incidents} loading={loading || (Boolean(error) && incidents.length === 0)} lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={() => void reloadIncidents()} filter={listFilter} onFilter={(f) => { setListFilter(f); if (selected) select(null); }} />
 
       <div className="map-page-main">
         <section className="map-page-map" aria-label={t.mapPanel.title}>
@@ -218,12 +219,19 @@ function DashboardContent() {
             viewPadding={[48, 48, 64, 24]}
           />
 
-          {canAct && (
-            <div className="map-tools map-tools--left">
-              <button type="button" className="map-btn" aria-pressed={mode === "scan"} onClick={() => toggleMode("scan")} disabled={scan.state === "running"}>{m.scan}</button>
-              <button type="button" className="map-btn" aria-pressed={mode === "report"} onClick={() => toggleMode("report")}>{m.report}</button>
-            </div>
-          )}
+          <div className="map-dock" role="toolbar" aria-label={lang === "az" ? "Əsas əməliyyatlar" : "Main actions"}>
+            {canAct ? (
+              <>
+                <button type="button" className="dock-btn" aria-pressed={mode === "scan"} onClick={() => toggleMode("scan")} disabled={scan.state === "running"}><Radar size={15} aria-hidden="true" />{m.scan}</button>
+                <span className="dock-sep" aria-hidden="true" />
+                <button type="button" className="dock-btn dock-btn--dark" aria-pressed={mode === "report"} onClick={() => toggleMode("report")}><MapPinPlus size={15} aria-hidden="true" />{m.report}</button>
+              </>
+            ) : (
+              <span className="dock-note"><Eye size={15} aria-hidden="true" />{user?.isDemo
+                ? (lang === "az" ? "Baxış rejimi — hadisəyə klikləyib sübutlara bax" : "View-only demo — click an incident to see the evidence")
+                : (lang === "az" ? "Yalnız baxış — qərarlar üçün operator hesabı lazımdır" : "View-only access — decisions need an operator account")}</span>
+            )}
+          </div>
           <div className="map-tools map-tools--right">
             <LayersPanel layers={layers} onChange={setLayers} basemap={basemap} onBasemapChange={setStoredBasemap} sarOpacity={sarOpacity} onSarOpacityChange={setSarOpacity} sarWindow={sarWindow} onSarWindowChange={setSarWindow} aisNote={aisNote} />
           </div>
@@ -260,7 +268,7 @@ function DashboardContent() {
           {selected ? (
             <IncidentDetail key={selected.id} incident={selected} vessels={mapVessels} onBack={() => select(null)} />
           ) : (
-            <IncidentList incidents={incidents} loading={loading} error={error} onRetry={() => void reloadIncidents()} onSelect={select} onHover={setHoveredId} />
+            <IncidentList incidents={incidents} loading={loading} error={error} onRetry={() => void reloadIncidents()} onSelect={select} onHover={setHoveredId} filter={listFilter} onFilter={setListFilter} canAct={canAct} />
           )}
         </aside>
       </div>

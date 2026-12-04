@@ -21,7 +21,7 @@ export default function SettingsPage() {
 
 function AccountContent() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const a = t.account;
   const { user, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
@@ -44,7 +44,7 @@ function AccountContent() {
 
   return (
     <div className="dashboard-scroll">
-      <PageHeader title={a.title} subtitle={a.subtitle} />
+      <PageHeader eyebrow={lang === "az" ? "Hesab" : "Account"} title={a.title} subtitle={a.subtitle} />
       <div className="account-grid">
         <section className="panel panel-static" aria-labelledby="profile-title">
           <header className="section-heading"><div><h2 id="profile-title">{a.profile}</h2></div></header>

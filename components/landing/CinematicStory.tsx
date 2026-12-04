@@ -507,7 +507,7 @@ export default function CinematicStory({ lang, hero, fallback, onLaunch, busy, e
 
           <section className={`${styles.chapter} ${styles.finale}`} data-active={active(7)}>
             <p className={styles.kicker}>{c.c7.k}</p><h2><Words text={c.c7.t} /></h2><p className={styles.body}>{c.c7.b}</p>
-            <div className={styles.mini} aria-hidden="true"><i /><i /><i /><b /></div>
+            <div className={styles.mini} aria-hidden="true"><Image src="/landing/dashboard-overview.webp" alt="" fill sizes="430px" /></div>
             <div className={styles.actions}>
               <button type="button" className={landing.primary} onClick={onLaunch} disabled={busy} aria-busy={busy}>
                 {busy ? <LoaderCircle className="spinner" size={18} aria-hidden="true" /> : null}<span>{busy ? loadingLabel : c.c7.launch}</span><ArrowRight size={18} aria-hidden="true" />

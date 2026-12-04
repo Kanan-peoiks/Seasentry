@@ -545,7 +545,7 @@ export default function MapPanel({ incidents, vessels, riskZones, layers, basema
         const center = bounds.getCenter();
         const names = members.map((m) => m.displayId).join(", ");
         const cluster = Leaflet.marker(center, { icon: clusterIcon(Leaflet, members), keyboard: true, title: t.ops.clusterLabel(members.length, names), alt: t.ops.clusterLabel(members.length, names), zIndexOffset: 800 });
-        const expand = () => map.flyToBounds(bounds.pad(0.5), { ...fitOptions(CLUSTER_BELOW_ZOOM + 2), duration: 0.6 });
+        const expand = () => map.flyToBounds(bounds.pad(0.5), { ...fitOptions(CLUSTER_BELOW_ZOOM + 2), animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches, duration: 0.6 });
         cluster.bindTooltip(escapeHtml(t.ops.clusterLabel(members.length, names)), { ...TOOLTIP, offset: [22, 0] });
         cluster.on("click", expand);
         cluster.on("keypress", (e: L.LeafletKeyboardEvent) => { if (e.originalEvent.key === "Enter") expand(); });

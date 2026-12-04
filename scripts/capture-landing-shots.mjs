@@ -8,9 +8,11 @@
 // Run it after every dashboard redesign so the landing page never shows an old UI.
 import { chromium } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const base = (process.argv[2] || "https://seasentry.space").replace(/\/$/, "");
-const out = new URL("../public/landing/", import.meta.url);
+// fileURLToPath, not URL.pathname: the latter keeps %20 etc. and breaks on paths with spaces.
+const out = fileURLToPath(new URL("../public/landing/", import.meta.url));
 const W = 1568, H = 767;
 
 let sharp;
@@ -29,17 +31,19 @@ if (!demo.ok()) throw new Error(`Demo sign-in failed: HTTP ${demo.status()}`);
 
 const save = async (name) => {
   const png = await page.screenshot();
-  await sharp(png).resize(W * 1.5).webp({ quality: 84 }).toFile(new URL(`${name}.webp`, out).pathname);
+  await sharp(png).resize(W * 1.5).webp({ quality: 84 }).toFile(`${out}/${name}.webp`);
   console.log(`wrote public/landing/${name}.webp`);
 };
 
 await page.goto(`${base}/dashboard`, { waitUntil: "networkidle", timeout: 90_000 });
 await page.locator(".incident-row").first().waitFor({ timeout: 60_000 });
+await page.locator(".kpi").first().waitFor();
 await page.waitForTimeout(4000); // map tiles and imagery
 await page.mouse.move(W - 1, H - 1);
 await save("dashboard-overview");
 
 await page.locator(".incident-row").first().click();
+await page.locator(".stepper, .detail-next").first().waitFor();
 await page.waitForTimeout(4000);
 await page.mouse.move(W - 1, H - 1);
 await save("dashboard-incident");

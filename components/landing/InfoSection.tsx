@@ -1,7 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import styles from "./landing.module.css";
 import RevealHeading from "./RevealHeading";
+import { useReveal } from "./useReveal";
 
 // lucide-react 1.x no longer ships brand icons, so these two are inline.
 function LinkedInIcon() {
@@ -31,6 +34,7 @@ type Contact = { label: string; value: string; href: string; icon: ReactNode; ex
 
 export default function InfoSection({ lang }: { lang: "en" | "az" }) {
   const c = copy[lang];
+  const listRef = useReveal<HTMLUListElement>();
   const contacts: Contact[] = [
     { label: c.email, value: "info@seasentry.space", href: "mailto:info@seasentry.space", icon: <Mail size={25} strokeWidth={1.5} aria-hidden="true" />, external: false },
     { label: "LinkedIn", value: "linkedin.com/company/seasentry.space", href: "https://www.linkedin.com/company/seasentry.space", icon: <LinkedInIcon />, external: true },
@@ -40,7 +44,7 @@ export default function InfoSection({ lang }: { lang: "en" | "az" }) {
   return (
     <section id="contact" className={`${styles.section} ${styles.info}`}>
       <div className={styles.sectionHeading}><RevealHeading text={c.title} /><p>{c.body}</p></div>
-      <ul className={styles.contacts}>
+      <ul ref={listRef} className={`${styles.contacts} ${styles.stagger}`}>
         {contacts.map((item) => (
           <li key={item.label}>
             <a href={item.href} {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}>

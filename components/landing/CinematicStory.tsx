@@ -312,6 +312,7 @@ export default function CinematicStory({ lang, hero, fallback, onLaunch, busy, e
       earthCanvas.style.opacity = String(earthFade);
       oceanCanvas.style.opacity = String(oceanFade);
       stage.style.setProperty("--shade", String(1 - smooth(0.29, 0.34, p) * 0.2));
+      stage.style.setProperty("--outro", String(smooth(0.93, 0.99, p)));
 
       if (earthFade > 0.001) earth?.render(p, t);
       if (oceanFade > 0.001) ocean?.draw(p, t, wide);
@@ -444,6 +445,7 @@ export default function CinematicStory({ lang, hero, fallback, onLaunch, busy, e
         <canvas ref={oceanCanvasRef} className={styles.oceanCanvas} aria-hidden="true" />
         <div className={styles.shade} aria-hidden="true" />
         <div className={styles.vignette} aria-hidden="true" />
+        <div className={styles.outro} aria-hidden="true" />
 
         {!ready && <div className={styles.loader} role="status"><LoaderCircle className="spinner" size={18} aria-hidden="true" />{c.loading}</div>}
 

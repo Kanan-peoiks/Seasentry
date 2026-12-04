@@ -352,3 +352,28 @@
   .live-dot, .incident-row-dot, .workspace-header::after, .sk { animation: none !important; }
   .kpi:hover, .incident-row:hover, .incident-row:hover .incident-row-go { transform: none; }
 }
+
+/* ── Header: one control height (36px), one radius, a readable pass pill ──── */
+.workspace-header-start { gap: 14px; }
+.workspace-header-actions { gap: 8px; }
+.workspace-brand .brand-mark { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 8px; }
+.workspace-brand-name { font-size: 16px; }
+.workspace-pass { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px; border: 1px solid var(--glass-border); border-left: 1px solid var(--glass-border); border-radius: 999px; background: var(--surface-muted); color: var(--text-secondary); font-family: inherit; font-size: 12px; letter-spacing: 0; text-transform: none; }
+.workspace-pass svg { color: var(--sb-teal); flex: none; }
+.workspace-pass strong { color: var(--text-primary); font-weight: 600; }
+.workspace-pass time { font-family: var(--sb-mono); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.workspace-header .demo-control { height: 36px; min-height: 36px; padding: 0 12px; gap: 7px; border-radius: 10px; font-size: 13px; }
+.workspace-header-actions .ui-icon-button { width: 36px !important; height: 36px !important; border-radius: 10px; }
+.user-menu-button { height: 36px; padding: 0 10px 0 4px; gap: 9px; border-color: var(--glass-border); border-radius: 10px; }
+.user-menu-button .workspace-avatar { width: 28px; height: 28px; border-radius: 7px; font-size: 12px; letter-spacing: .02em; }
+@media (max-width: 900px) { .workspace-pass { display: none; } }
+
+/* ── Map: matching controls, quieter context markers ──────────────────── */
+.map-page-map .leaflet-control-zoom { margin: 0 12px 28px 0 !important; border: 1px solid var(--glass-border) !important; }
+.map-page-map .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 34px; font-size: 18px; }
+.map-page-map .leaflet-control-attribution { border-radius: 8px 0 0 0; padding: 2px 8px !important; font-size: 10.5px !important; }
+.map-legend { bottom: 28px; padding: 10px 12px; gap: 6px; font-size: 12px; line-height: 18px; }
+.map-legend li { gap: 14px; }
+.map-legend .lg-swatch { width: 10px; height: 10px; border-radius: 3px; }
+/* Platforms are context, not alerts: small and soft at the overview, full size close in. */
+.map-canvas[data-zoom-band="far"] .map-platform { width: 7px; height: 7px; border-width: 1.5px; opacity: .75; box-shadow: none; }

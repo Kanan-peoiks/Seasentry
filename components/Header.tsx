@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, FlaskConical, Menu, X } from "lucide-react";
+import { ChevronDown, FlaskConical, Menu, Satellite, X } from "lucide-react";
 import Brand from "@/components/Brand";
 import { useIncidentStore } from "@/lib/incident-store";
 import ThemeToggle from "@/components/ui/ThemeToggle";
@@ -54,7 +54,9 @@ function LastPass() {
   return (
     <span className="workspace-pass" title={t.header.lastPassLabel}>
       <span className="sr-only">{t.header.lastPassLabel}: </span>
-      <time dateTime={newest}>{t.header.lastPass(formatPassUtc(newest, lang))}</time>
+      <Satellite size={14} aria-hidden="true" />
+      <strong translate="no">Sentinel-1</strong>
+      <time dateTime={newest}>{formatPassUtc(newest, lang)}</time>
     </span>
   );
 }
@@ -113,8 +115,8 @@ export default function Header({ onLogout, onMenuClick, menuExpanded, signingOut
       </div>
       <div className="workspace-header-actions">
         <DemoScenarioControl />
-        <LanguageToggle />
-        <ThemeToggle size={32} />
+        <LanguageToggle size={36} />
+        <ThemeToggle size={36} />
         {userName && <UserMenu userName={userName} userRole={userRole} isAdmin={isAdmin} onLogout={onLogout} signingOut={signingOut} />}
       </div>
     </header>

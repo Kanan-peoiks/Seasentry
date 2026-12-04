@@ -29,8 +29,12 @@ export type RadarState =
 /** Which radar to show: the mosaic of the last `days`, or one pass from /api/satellite/passes. */
 export type SarWindow = { days: 7 | 30; pass: string | null };
 
-/** The whole Caspian Sea, used for the opening view and "reset view". */
-const CASPIAN_BOUNDS: [[number, number], [number, number]] = [[36.5, 46.6], [47.2, 54.9]];
+/** The operational area (Absheron, the central basin and the Turkmen shelf), used for the
+ * opening view and "reset view". The whole sea is tall and narrow, so fitting all of it on a
+ * wide screen left the incidents as a dot between mostly land. */
+const CASPIAN_BOUNDS: [[number, number], [number, number]] = [[38.4, 47.6], [43.4, 53.6]];
+/** Below this zoom, context markers (platforms) are drawn small. */
+const FAR_ZOOM = 8.5;
 /** Below this zoom, nearby incidents merge into one cluster marker. */
 const CLUSTER_BELOW_ZOOM = 8;
 /** From this zoom a measured outline is drawn large enough to stand on its own. */
@@ -212,8 +216,14 @@ export default function MapPanel({ incidents, vessels, riskZones, layers, basema
       map.createPane("slicks").style.zIndex = "410";
       map.fitBounds(CASPIAN_BOUNDS, fitOptions());
       mapRef.current = map;
-      setZoom(map.getZoom());
-      map.on("zoomend", () => setZoom(map?.getZoom() ?? 0));
+      const container = containerRef.current;
+      const onZoom = () => {
+        const z = map?.getZoom() ?? 0;
+        container.dataset.zoomBand = z < FAR_ZOOM ? "far" : "near";
+        setZoom(z);
+      };
+      onZoom();
+      map.on("zoomend", onZoom);
 
       groupsRef.current = {
         radar: Leaflet.layerGroup(),
@@ -632,6 +642,26 @@ export default function MapPanel({ incidents, vessels, riskZones, layers, basema
       container.classList.remove("map-placing");
     };
   }, [ready, placementMode]);
+
+  // Opening view: once the first incidents arrive, frame the open ones with some sea around
+  // them (never closer than zoom 9), so each reads as its own marker instead of a cluster
+  // on top of Baku. The user's own panning is left alone after that.
+  const openedRef = useRef(false);
+  useEffect(() => {
+    const map = mapRef.current;
+    const Leaflet = leafletRef.current;
+    if (!ready || !map || !Leaflet || openedRef.current || !incidents.length) return;
+    openedRef.current = true;
+    if (selectedId) return;
+    const open = incidents.filter((i) => !isClosed(i));
+    if (!open.length) return;
+    const bounds = Leaflet.latLngBounds(open.map((i) => [i.lat, i.lng] as [number, number]));
+    const frame = () => map.fitBounds(bounds.pad(0.8), { ...fitOptions(9), animate: false });
+    // Leaflet ignores a new view while a zoom animation is still running (it is, right after
+    // the opening fit), so wait for that one to finish first.
+    if ((map as unknown as { _animatingZoom?: boolean })._animatingZoom) map.once("zoomend", frame);
+    else frame();
+  }, [ready, incidents, selectedId]);
 
   useImperativeHandle(ref, () => {
     const animate = () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -37,8 +37,15 @@ export function usePasses(days: 7 | 30, enabled = true): State {
   return state?.days === days ? state.value : { state: "loading" };
 }
 
+// Spelled out by hand: Chrome's ICU data has no short Azerbaijani month names and
+// prints "M12" instead of "dek".
+const MONTHS = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  az: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avq", "sen", "okt", "noy", "dek"],
+};
+
+/** "4 Dec · 02:41 UTC" / "4 dek · 02:41 UTC". */
 export function formatPassUtc(iso: string, lang: "en" | "az") {
   const d = new Date(iso);
-  const day = d.toLocaleDateString(lang === "az" ? "az-AZ" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-  return `${day} ${d.toISOString().slice(11, 16)} UTC`;
+  return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]} · ${d.toISOString().slice(11, 16)} UTC`;
 }

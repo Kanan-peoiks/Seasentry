@@ -151,7 +151,7 @@ function AdminContent() {
   if (!admin) {
     return (
       <div className="dashboard-scroll">
-        <PageHeader title={ad.title} subtitle={ad.accessDenied} />
+        <PageHeader eyebrow={lang === "az" ? "İdarəetmə" : "Administration"} title={ad.title} subtitle={ad.accessDenied} />
         <Notice>{ad.accessDeniedBody}</Notice>
       </div>
     );
@@ -173,7 +173,7 @@ function AdminContent() {
 
   return (
     <div className="dashboard-scroll">
-      <PageHeader title={ad.title} subtitle={ad.subtitle} />
+      <PageHeader eyebrow={lang === "az" ? "İdarəetmə" : "Administration"} title={ad.title} subtitle={ad.subtitle} />
 
       {stats.status === "error" && <Notice tone="error" action={<Button onClick={retryStats}>{t.session.retry}</Button>}>{ad.statsFailed}</Notice>}
       <section className="workspace-stats" aria-label={ad.title}>

@@ -125,16 +125,16 @@ function ReportsContent() {
 
   return (
     <div className="dashboard-scroll">
-      <PageHeader title={r.title} subtitle={r.subtitle} actions={<><Button onClick={() => setPreviewOpen(true)} disabled={loading}><Eye size={16} aria-hidden="true" />{r.previewSummary}</Button>{exportButtons}</>} />
+      <PageHeader eyebrow={lang === "az" ? "Hesabat" : "Reporting"} title={r.title} subtitle={r.subtitle} actions={<><Button onClick={() => setPreviewOpen(true)} disabled={loading}><Eye size={16} aria-hidden="true" />{r.previewSummary}</Button>{exportButtons}</>} />
       {exportError && <Notice tone="error" action={<Button onClick={() => void exportPdf()}>{t.session.retry}</Button>}>{t.pdf.failed}</Notice>}
 
       <section className="workspace-stats workspace-stats--six" aria-label={r.title}>
         <StatCard label={r.totalIncidents} value={loading ? "—" : report.totalIncidents} icon={<FileBarChart size={17} />} />
         <StatCard label={r.totalDetectedArea} value={loading ? "—" : formatAreaM2(report.totalDetectedAreaM2)} hint={r.areaHint} icon={<Maximize2 size={17} />} />
-        <StatCard label={r.totalCleanedArea} value={loading ? "—" : formatAreaM2(report.totalCleanedAreaM2)} hint={r.cleanedHint} accent="var(--color-low)" icon={<Droplets size={17} />} />
-        <StatCard label={r.highRiskIncidents} value={loading ? "—" : report.highRiskCount} accent="var(--color-high)" icon={<ShieldAlert size={17} />} />
+        <StatCard label={r.totalCleanedArea} value={loading ? "—" : formatAreaM2(report.totalCleanedAreaM2)} hint={r.cleanedHint} tone="ok" icon={<Droplets size={17} />} />
+        <StatCard label={r.highRiskIncidents} value={loading ? "—" : report.highRiskCount} tone="alert" icon={<ShieldAlert size={17} />} />
         <StatCard label={r.averageAiConfidence} value={loading ? "—" : score} hint={r.scoreHint} icon={<Percent size={17} />} />
-        <StatCard label={r.resolvedIncidents} value={loading ? "—" : report.resolvedCount} accent="var(--success)" icon={<CheckCircle2 size={17} />} />
+        <StatCard label={r.resolvedIncidents} value={loading ? "—" : report.resolvedCount} tone="ok" icon={<CheckCircle2 size={17} />} />
       </section>
 
       <div className="report-panels">

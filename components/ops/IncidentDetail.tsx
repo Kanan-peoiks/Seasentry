@@ -62,6 +62,7 @@ export default function IncidentDetail({ incident, vessels, onBack }: Props) {
   const current = useCurrentAt(incident);
   const [message, setMessage] = useState<{ id: string; tone: "ok" | "error"; text: string } | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [running, setRunning] = useState<DecisionAction | null>(null);
   const backRef = useRef<HTMLButtonElement>(null);
 
   // Keyboard users land on "Back" when the detail opens.
@@ -78,8 +79,11 @@ export default function IncidentDetail({ incident, vessels, onBack }: Props) {
 
   const run = async (action: DecisionAction) => {
     setMessage(null);
+    setRunning(action);
     const result = await applyHumanAction({ incidentId: incident.id, action, operatorName: user?.name || "Operator" });
+    setRunning(null);
     if (!result.ok) setMessage({ id: incident.id, tone: "error", text: result.error || d.decisionFailed });
+    else setMessage({ id: incident.id, tone: "ok", text: `${lang === "az" ? "Saxlanıldı" : "Saved"}: ${d.actions[action]}` });
   };
 
   const createReport = async () => {
@@ -110,18 +114,20 @@ export default function IncidentDetail({ incident, vessels, onBack }: Props) {
         <h2 id="detail-title">{heading.title}</h2>
         <p className="detail-sub"><RiskBadge risk={incident.risk} /><StatusBadge status={incident.status} /></p>
         {stepIndex >= 0 ? (
-          <ol className="stepper" aria-label={t.response.next[stage]}>
+          <ol className="stepper" aria-label={lang === "az" ? "Qərar mərhələləri" : "Decision progress"}>
             {STEPS.map((step, i) => (
               <li key={step} data-state={i < stepIndex ? "done" : i === stepIndex ? "current" : "todo"} aria-current={i === stepIndex ? "step" : undefined}>
-                <span>{i < stepIndex ? <Check size={11} strokeWidth={3} aria-hidden="true" /> : i + 1}</span>{t.response.stages[step]}
+                <span aria-hidden="true">{i < stepIndex ? <Check size={11} strokeWidth={3} /> : i + 1}</span>{t.response.stages[step]}
+                {i < stepIndex && <span className="sr-only">{lang === "az" ? " (tamamlanıb)" : " (done)"}</span>}
               </li>
             ))}
           </ol>
         ) : null}
-        <p className="detail-next">{t.response.next[stage]}</p>
+        <p className="detail-next">{stage === "rejected" ? d.stage.rejected : t.response.next[stage]}</p>
       </header>
 
-      <div className="side-scroll detail-body">
+      {/* Focusable so keyboard users can scroll it even when it has no buttons (viewers). */}
+      <div className="side-scroll detail-body" role="region" aria-labelledby="detail-title" tabIndex={0}>
         <dl className="facts">
           <div><dt>{m.detected}</dt><dd>{formatWorkspaceDateTime(incident.timestamp, lang)}</dd></div>
           <div><dt>{m.area}</dt><dd className="num">{formatKm2(area)}</dd></div>
@@ -148,16 +154,25 @@ export default function IncidentDetail({ incident, vessels, onBack }: Props) {
           </dl>
         </section>
 
+        {canAct && !actions.length && <p className="detail-viewonly">{m.noActions}</p>}
+        <p className={message?.tone === "error" ? "detail-msg detail-msg--error" : "detail-msg"} role="status" aria-live="polite">
+          {running ? d.savingDecision : message?.id === incident.id ? message.text : ""}
+        </p>
         {canAct ? (
-          <div className="detail-actions">
+          <div className="detail-actions" role="group" aria-label={d.nextDecision}>
             {actions.map((action, i) => (
-              <Button key={action} variant={i === 0 ? "primary" : undefined} disabled={busy} busy={pendingActionId === incident.id && i === 0} onClick={() => void run(action)}>{d.actions[action]}</Button>
+              <Button
+                key={action}
+                variant={i === 0 ? "primary" : action === "reject" ? "danger" : undefined}
+                disabled={busy && running !== action}
+                busy={running === action || (pendingActionId === incident.id && running === null && i === 0)}
+                data-action={action}
+                onClick={() => void run(action)}
+              >{d.actions[action]}</Button>
             ))}
             <Button variant="ghost" onClick={() => void createReport()} busy={reporting}><FileDown size={14} aria-hidden="true" />{m.createReport}</Button>
           </div>
-        ) : <p className="detail-viewonly">{m.viewOnly}</p>}
-        {canAct && !actions.length && <p className="muted">{m.noActions}</p>}
-        {message?.id === incident.id && <p className={message.tone === "error" ? "detail-msg detail-msg--error" : "detail-msg"} role="status">{message.text}</p>}
+        ) : <p className="detail-viewonly">{d.viewOnlyAccess}</p>}
       </div>
     </article>
   );

@@ -192,7 +192,7 @@ function DashboardContent() {
   return (
     <div className={`map-page${sheetOpen ? " map-page--sheet-open" : ""}`}>
       <h1 className="sr-only">{t.dashboard.title}</h1>
-      <StatusRow incidents={incidents} loading={loading} lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={() => void reloadIncidents()} filter={listFilter} onFilter={(f) => { setListFilter(f); if (selected) select(null); }} />
+      <StatusRow incidents={incidents} loading={loading || (Boolean(error) && incidents.length === 0)} lastUpdated={lastUpdated} refreshing={refreshing} onRefresh={() => void reloadIncidents()} filter={listFilter} onFilter={(f) => { setListFilter(f); if (selected) select(null); }} />
 
       <div className="map-page-main">
         <section className="map-page-map" aria-label={t.mapPanel.title}>
@@ -227,7 +227,9 @@ function DashboardContent() {
                 <button type="button" className="dock-btn dock-btn--dark" aria-pressed={mode === "report"} onClick={() => toggleMode("report")}><MapPinPlus size={15} aria-hidden="true" />{m.report}</button>
               </>
             ) : (
-              <span className="dock-note"><Eye size={15} aria-hidden="true" />{lang === "az" ? "Baxış rejimi — hadisəyə klikləyib sübutlara bax" : "View-only demo — click an incident to see the evidence"}</span>
+              <span className="dock-note"><Eye size={15} aria-hidden="true" />{user?.isDemo
+                ? (lang === "az" ? "Baxış rejimi — hadisəyə klikləyib sübutlara bax" : "View-only demo — click an incident to see the evidence")
+                : (lang === "az" ? "Yalnız baxış — qərarlar üçün operator hesabı lazımdır" : "View-only access — decisions need an operator account")}</span>
             )}
           </div>
           <div className="map-tools map-tools--right">
@@ -266,7 +268,7 @@ function DashboardContent() {
           {selected ? (
             <IncidentDetail key={selected.id} incident={selected} vessels={mapVessels} onBack={() => select(null)} />
           ) : (
-            <IncidentList incidents={incidents} loading={loading} error={error} onRetry={() => void reloadIncidents()} onSelect={select} onHover={setHoveredId} filter={listFilter} onFilter={setListFilter} />
+            <IncidentList incidents={incidents} loading={loading} error={error} onRetry={() => void reloadIncidents()} onSelect={select} onHover={setHoveredId} filter={listFilter} onFilter={setListFilter} canAct={canAct} />
           )}
         </aside>
       </div>

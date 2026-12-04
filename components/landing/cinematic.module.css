@@ -1,10 +1,14 @@
 /* Scroll-driven story. The stage is pinned under the sticky header while the tall container scrolls past. */
-.story { position: relative; background: #04070C; color: #FBF9F0; --hdr: 104px; }
-.stage { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); min-height: 520px; overflow: hidden; background: #04070C; --shade: 1; }
+.story { position: relative; background: #02060D; color: #FBF9F0; --hdr: 104px; }
+.stage { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); min-height: 520px; overflow: hidden; background: radial-gradient(42% 58% at 66% 52%, rgb(20 137 168 / 28%) 0%, rgb(41 96 224 / 12%) 45%, transparent 75%), radial-gradient(60% 50% at 10% 100%, rgb(18 135 107 / 14%) 0%, transparent 70%), radial-gradient(50% 40% at 95% 0%, rgb(41 96 224 / 16%) 0%, transparent 70%), linear-gradient(180deg, #04192F 0%, #030E1C 45%, #02060D 100%); --shade: 1; }
+/* Slow drifting light behind the globe so the backdrop never reads as a flat black slab. */
+.stage::before { content: ""; position: absolute; inset: -20%; pointer-events: none; background: radial-gradient(30% 34% at 64% 48%, rgb(20 137 168 / 22%), transparent 70%), radial-gradient(26% 30% at 74% 62%, rgb(41 96 224 / 16%), transparent 70%); filter: blur(30px); animation: stageDrift 22s ease-in-out infinite alternate; opacity: var(--glow, 1); }
+@keyframes stageDrift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .stage::before { animation: none; } }
 .earthCanvas, .oceanCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .oceanCanvas { opacity: 0; will-change: transform, opacity; font-family: var(--font-ui), system-ui, sans-serif; }
-.shade { position: absolute; inset: 0; pointer-events: none; opacity: var(--shade); background: linear-gradient(90deg, rgb(4 8 14 / 84%) 0%, rgb(4 8 14 / 55%) 30%, rgb(4 8 14 / 0%) 58%); }
-.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 60% 50%, transparent 55%, rgb(2 4 8 / 55%) 100%); }
+.shade { position: absolute; inset: 0; pointer-events: none; opacity: var(--shade); background: linear-gradient(90deg, rgb(3 14 28 / 80%) 0%, rgb(3 14 28 / 45%) 30%, rgb(3 14 28 / 0%) 58%); }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 60% 50%, transparent 60%, rgb(2 6 13 / 45%) 100%); }
 
 .loader { position: absolute; right: 28px; bottom: 28px; z-index: 4; display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid #2A4669; border-radius: 6px; background: rgb(3 35 77 / 88%); color: #BBD0E2; font-size: 12px; }
 .skipStory { position: absolute; top: 18px; right: 28px; z-index: 5; display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #385779; border-radius: 6px; background: rgb(3 35 77 / 72%); color: #E4EFF4; font-size: 12px; text-decoration: none; }
@@ -57,9 +61,8 @@
 .timeline > span { display: block; height: 100%; width: 100%; background: #8DB5B8; transform-origin: left; transform: scaleX(0); }
 
 .finale { width: min(520px, calc(100% - 96px)); }
-.mini { display: grid; grid-template-columns: 54px 1fr; grid-template-rows: 14px 14px 1fr; gap: 6px; height: 118px; margin-top: 24px; max-width: 430px; padding: 10px; border: 1px solid #355676; border-radius: 8px; background: rgb(3 35 77 / 90%); }
-.mini i { grid-column: 1; border-radius: 3px; background: #123A64; }
-.mini b { grid-column: 2; grid-row: 1 / 4; border-radius: 4px; background: linear-gradient(135deg, #0E4C70, #0A3558); box-shadow: inset 0 0 0 1px #2A5F82; }
+.mini { position: relative; height: 0; padding-bottom: 48.9%; margin-top: 24px; max-width: 430px; overflow: hidden; border: 1px solid #355676; border-radius: 10px; background: #0A1B2E; box-shadow: 0 24px 60px -24px rgb(20 137 168 / 55%); }
+.mini img { object-fit: cover; object-position: left top; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 26px; }
 .signin { color: #E4EFF4; font-size: 14px; text-decoration: none; padding: 10px 2px; }
 .signin:hover { color: #8DB5B8; }

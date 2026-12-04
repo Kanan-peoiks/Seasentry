@@ -21,13 +21,13 @@ type Props = {
 
 const COLLAPSE_KEY = "seasentry-nav-collapsed";
 
-/** The map page keeps its own preference and starts collapsed, so the map gets the width. */
+/** The map page keeps its own preference. Labels stay visible by default so the nav is readable. */
 const collapseKey = (active: NavId) => (active === "dashboard" ? `${COLLAPSE_KEY}-map` : COLLAPSE_KEY);
 function readCollapsed(active: NavId) {
   try {
     const stored = localStorage.getItem(collapseKey(active));
-    return stored === null ? active === "dashboard" : stored === "1";
-  } catch { return active === "dashboard"; }
+    return stored === "1";
+  } catch { return false; }
 }
 
 function SessionGate({ status, onRetry }: { status: "checking" | "unavailable"; onRetry: () => void }) {
@@ -52,7 +52,7 @@ export default function AppShell({ active, children }: Props) {
   const pathname = usePathname();
   const { t } = useLanguage();
   const { status, user, refresh, signOut } = useSession();
-  const [collapsed, setCollapsed] = useState(active === "dashboard");
+  const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);

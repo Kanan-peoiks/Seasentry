@@ -5,6 +5,8 @@
 .stage::before { content: ""; position: absolute; inset: -20%; pointer-events: none; background: radial-gradient(30% 34% at 64% 48%, rgb(20 137 168 / 22%), transparent 70%), radial-gradient(26% 30% at 74% 62%, rgb(41 96 224 / 16%), transparent 70%); filter: blur(30px); animation: stageDrift 22s ease-in-out infinite alternate; opacity: var(--glow, 1); }
 @keyframes stageDrift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(2%, 2%, 0) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .stage::before { animation: none; } }
+/* The stage starts in the header's navy and fades into the scene, so there is no seam under the sticky nav. */
+.stage::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 96px; pointer-events: none; background: linear-gradient(180deg, #03234D 0%, rgb(3 35 77 / 55%) 40%, rgb(3 35 77 / 0%) 100%); }
 .earthCanvas, .oceanCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .oceanCanvas { opacity: 0; will-change: transform, opacity; font-family: var(--font-ui), system-ui, sans-serif; }
 .shade { position: absolute; inset: 0; pointer-events: none; opacity: var(--shade); background: linear-gradient(90deg, rgb(3 14 28 / 80%) 0%, rgb(3 14 28 / 45%) 30%, rgb(3 14 28 / 0%) 58%); }

@@ -173,7 +173,9 @@
 .shotBar span { margin-left: 12px; padding: 3px 12px; border-radius: 6px; background: #fff; color: #737373; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
 .shotImg { display: block; width: 100%; height: auto; }
 .shotDetail { position: absolute; right: clamp(10px, 3vw, 40px); bottom: clamp(16px, 3vw, 36px); width: min(46%, 520px); aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid rgb(255 255 255 / 60%); box-shadow: 0 30px 60px -20px rgb(3 20 40 / 65%); opacity: 0; transform: translateY(60px); transition-delay: .25s; }
-.shotDetail .shotImg { width: 200%; max-width: none; transform: translateX(-50%); }
+/* Crop of the 1568x767 capture: the right third (the detail panel starts at ~72% of the
+   width) from just below the KPI row. Re-check if the dashboard layout changes. */
+.shotDetail .shotImg { width: 300%; max-width: none; transform: translate(-66.7%, -17.5%); }
 .shotCaption { position: absolute; left: clamp(18px, 4vw, 56px); bottom: clamp(18px, 3vw, 34px); display: flex; align-items: center; gap: 10px; max-width: 40%; margin: 0; color: rgb(255 255 255 / 88%); font-size: 13px; line-height: 1.4; }
 .shotCaption span { flex: none; padding: 4px 8px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
 .shots[data-shown="true"] .shotMain, .shots[data-shown="true"] .shotDetail { opacity: 1; transform: none; }
@@ -186,4 +188,24 @@
 @media (prefers-reduced-motion: reduce) {
   .shots::before { animation: none; }
   .shotMain, .shotDetail { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---- sea-breeze headline reveal (RevealHeading) -------------------------- */
+/* Gray at rest (≥3:1 for large text), ink once revealed; a bar sweeps each word in turn. */
+.page { --reveal-from: #7D8696; --reveal-bar: var(--ink); }
+:global([data-theme="dark"]) .page { --reveal-from: #6F86A3; }
+.finalCta { --reveal-from: #6F86A3; --reveal-bar: #8DB5B8; }
+.reveal .revealWord { position: relative; color: var(--reveal-from); transition: color .35s ease; transition-delay: calc(var(--wi) * 70ms + 140ms); }
+.reveal .revealWord::after { content: ""; position: absolute; left: -2px; right: -2px; top: 12%; bottom: 8%; border-radius: 3px; background: var(--reveal-bar); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.reveal[data-shown="true"] .revealWord { color: inherit; }
+.reveal[data-shown="true"] .revealWord::after { animation: revealWipe .56s cubic-bezier(.65, 0, .35, 1) both; animation-delay: calc(var(--wi) * 70ms); }
+@keyframes revealWipe {
+  0% { transform: scaleX(0); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+  50.01% { transform: scaleX(1); transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal .revealWord { color: inherit; transition: none; }
+  .reveal .revealWord::after { display: none; }
 }

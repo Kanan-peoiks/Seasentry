@@ -16,6 +16,7 @@ import InfoSection from "./InfoSection";
 import CinematicStory, { useCinematicEligible } from "./CinematicStory";
 import { SAR_H, SAR_W, SPILL_1, SPILL_2, toPath } from "./storyImagery";
 import styles from "./landing.module.css";
+import RevealHeading from "./RevealHeading";
 
 const copy = {
   en: {
@@ -70,7 +71,7 @@ function WorkspacePreview({ lang }: { lang: "en" | "az" }) {
       <Image src="/landing/dashboard-overview.webp" alt={c.shotOverview} width={1568} height={767} sizes="(max-width: 900px) 100vw, 1100px" className={styles.shotImg} />
     </figure>
     <figure className={styles.shotDetail}>
-      <Image src="/landing/dashboard-incident.webp" alt={c.shotIncident} width={1568} height={767} sizes="(max-width: 900px) 70vw, 560px" className={styles.shotImg} />
+      <Image src="/landing/dashboard-incident.webp" alt={c.shotIncident} width={1568} height={767} sizes="(max-width: 700px) 190vw, (max-width: 900px) 140vw, 1600px" className={styles.shotImg} />
     </figure>
     <p className={styles.shotCaption}><span>{c.monitor}</span>{c.preview}</p>
   </div>;
@@ -142,7 +143,7 @@ export default function LandingPage() {
       </> : staticHero}
 
       <section id="capabilities" className={styles.section}>
-        <div className={styles.sectionHeading}><h2>{c.signal}</h2><p>{c.signalBody}</p></div>
+        <div className={styles.sectionHeading}><RevealHeading text={c.signal} /><p>{c.signalBody}</p></div>
         <div className={styles.features}>
           <article className={styles.evidenceFeature}>
             <div className={styles.featureTag}><Satellite size={18} aria-hidden="true" />{c.satelliteTag}</div>
@@ -166,18 +167,18 @@ export default function LandingPage() {
       </section>
 
       <section id="workflow" className={`${styles.section} ${styles.workflow}`}>
-        <div className={styles.sectionHeading}><h2>{c.stagesTitle}</h2><p>{c.stagesBody}</p></div>
+        <div className={styles.sectionHeading}><RevealHeading text={c.stagesTitle} /><p>{c.stagesBody}</p></div>
         <ol className={styles.steps}>{c.stages.map(([title, body], index) => { const Icon = [Satellite, Brain, ShieldCheck, Droplets][index]; return <li key={title}><div className={styles.stepTop}><span>{String(index + 1).padStart(2, "0")}</span><Icon size={25} strokeWidth={1.5} aria-hidden="true" /></div><h3>{title}</h3><p>{body}</p></li>; })}</ol>
       </section>
 
       <section className={`${styles.section} ${styles.workspace}`}>
-        <div className={styles.workspaceHeading}><div><h2>{c.workspaceTitle}</h2><p>{c.workspaceBody}</p></div><button type="button" className={styles.workspaceLink} disabled={busy} onClick={openDemo}>{c.explore}<ArrowRight size={18} aria-hidden="true" /></button></div>
+        <div className={styles.workspaceHeading}><div><RevealHeading text={c.workspaceTitle} /><p>{c.workspaceBody}</p></div><button type="button" className={styles.workspaceLink} disabled={busy} onClick={openDemo}>{c.explore}<ArrowRight size={18} aria-hidden="true" /></button></div>
         <WorkspacePreview lang={lang} />
       </section>
 
       <InfoSection lang={lang} />
 
-      <section className={styles.finalCta}><div className={styles.finalCtaInner}><div><p className={styles.finalPromise}><ShieldCheck size={17} aria-hidden="true" />{c.humanNote}</p><h2>{c.ready}</h2><p className={styles.finalBody}>{c.readyBody}</p></div><div className={styles.finalActions}>{demoButton(c.launch)}<Link className={styles.registerLink} href="/register">{t.auth.createAccount}<ArrowRight size={15} aria-hidden="true" /></Link></div></div></section>
+      <section className={styles.finalCta}><div className={styles.finalCtaInner}><div><p className={styles.finalPromise}><ShieldCheck size={17} aria-hidden="true" />{c.humanNote}</p><RevealHeading text={c.ready} /><p className={styles.finalBody}>{c.readyBody}</p></div><div className={styles.finalActions}>{demoButton(c.launch)}<Link className={styles.registerLink} href="/register">{t.auth.createAccount}<ArrowRight size={15} aria-hidden="true" /></Link></div></div></section>
     </main>
     <footer className={styles.footer}><div><Link href="/" className={styles.footerBrand} aria-label="SeaSentry"><Brand variant="default" /></Link><p>{c.footer}</p></div><nav aria-label={c.footerNav}><a href="#contact">{c.info}</a><a href="https://seasentryinfo.vercel.app" target="_blank" rel="noreferrer">{c.about}</a><Link href="/login">{t.nav.login}</Link><Link href="/register">{t.nav.register}</Link></nav></footer>
   </div>;

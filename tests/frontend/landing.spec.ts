@@ -31,3 +31,29 @@ test("reduced motion keeps the static hero and skips the story", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("navigation", { name: /story chapters/i })).toHaveCount(0);
 });
+
+test.describe("section headline reveal", () => {
+  const heading = /the sea, the signals/i;
+
+  test("reduced motion shows the headings in their final ink colour", async ({ page }) => {
+    await page.goto("/");
+    const h2 = page.getByRole("heading", { name: heading });
+    await expect(h2).toHaveText("The sea, the signals, the whole picture.");
+    const [word, ink] = await h2.evaluate((el) => [getComputedStyle(el.querySelector("span span")!).color, getComputedStyle(el).color]);
+    expect(word).toBe(ink);
+  });
+
+  test.describe("with motion", () => {
+    test.use({ reducedMotion: "no-preference" });
+
+    test("words turn from gray to ink once the heading scrolls into view", async ({ page }) => {
+      await page.goto("/");
+      const h2 = page.getByRole("heading", { name: heading });
+      await expect(h2).toHaveAttribute("data-shown", "false");
+      await h2.scrollIntoViewIfNeeded();
+      await expect(h2).toHaveAttribute("data-shown", "true");
+      const last = h2.locator("span span").last();
+      await expect.poll(async () => (await last.evaluate((el) => getComputedStyle(el).color)) === (await h2.evaluate((el) => getComputedStyle(el).color))).toBe(true);
+    });
+  });
+});

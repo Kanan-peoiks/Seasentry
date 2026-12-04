@@ -35,25 +35,41 @@ test("reduced motion keeps the static hero and skips the story", async ({ page }
 test.describe("section headline reveal", () => {
   const heading = /the sea, the signals/i;
 
-  test("reduced motion shows the headings in their final ink colour", async ({ page }) => {
+  test("reduced motion leaves the headings in place, read as one sentence", async ({ page }) => {
     await page.goto("/");
-    const h2 = page.getByRole("heading", { name: heading });
-    await expect(h2).toHaveText("The sea, the signals, the whole picture.");
-    const [word, ink] = await h2.evaluate((el) => [getComputedStyle(el.querySelector("span span")!).color, getComputedStyle(el).color]);
-    expect(word).toBe(ink);
+    const h2 = page.getByRole("heading", { name: "The sea, the signals, the whole picture." });
+    await expect(h2).toBeVisible();
+    await expect(h2).not.toHaveAttribute("data-reveal");
+    const word = h2.locator("[aria-hidden] span span span").last();
+    await expect(word).toHaveCSS("opacity", "1");
   });
 
   test.describe("with motion", () => {
     test.use({ reducedMotion: "no-preference" });
 
-    test("words turn from gray to ink once the heading scrolls into view", async ({ page }) => {
+    test("words rise into place once the heading scrolls into view", async ({ page }) => {
       await page.goto("/");
       const h2 = page.getByRole("heading", { name: heading });
-      await expect(h2).toHaveAttribute("data-shown", "false");
+      await expect(h2).toHaveAttribute("data-reveal", "armed");
       await h2.scrollIntoViewIfNeeded();
-      await expect(h2).toHaveAttribute("data-shown", "true");
-      const last = h2.locator("span span").last();
-      await expect.poll(async () => (await last.evaluate((el) => getComputedStyle(el).color)) === (await h2.evaluate((el) => getComputedStyle(el).color))).toBe(true);
+      await expect(h2).toHaveAttribute("data-reveal", "shown");
+      const last = h2.locator("[aria-hidden] span span span").last();
+      await expect(last).toHaveCSS("opacity", "1");
+      await expect(last).toHaveCSS("transform", /none|matrix\(1, 0, 0, 1, 0, 0\)/);
     });
   });
+});
+
+test("the evidence card compares the radar image with the detection outline", async ({ page }) => {
+  await page.goto("/");
+  const slider = page.getByRole("slider", { name: /compare original imagery and detection overlay/i });
+  await slider.fill("30");
+  await expect(slider).toHaveAttribute("aria-valuetext", "Original imagery 30%, Detection overlay 70%");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveAttribute("aria-valuetext", "Original imagery 31%, Detection overlay 69%");
+});
+
+test("About links point to the info site", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /about seasentry/i })).toHaveAttribute("href", "https://info.seasentry.space");
 });

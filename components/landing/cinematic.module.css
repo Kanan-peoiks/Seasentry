@@ -11,6 +11,8 @@
 .oceanCanvas { opacity: 0; will-change: transform, opacity; font-family: var(--font-ui), system-ui, sans-serif; }
 .shade { position: absolute; inset: 0; pointer-events: none; opacity: var(--shade); background: linear-gradient(90deg, rgb(3 14 28 / 80%) 0%, rgb(3 14 28 / 45%) 30%, rgb(3 14 28 / 0%) 58%); }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 60% 50%, transparent 60%, rgb(2 6 13 / 45%) 100%); }
+/* At the end of the story the map dissolves into the navy band that follows, so there is no hard seam. */
+.outro { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: 26%; pointer-events: none; opacity: var(--outro, 0); background: linear-gradient(180deg, rgb(3 35 77 / 0%) 0%, rgb(3 35 77 / 70%) 55%, #03234D 100%); }
 
 .loader { position: absolute; right: 28px; bottom: 28px; z-index: 4; display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid #2A4669; border-radius: 6px; background: rgb(3 35 77 / 88%); color: #BBD0E2; font-size: 12px; }
 .skipStory { position: absolute; top: 18px; right: 28px; z-index: 5; display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border: 1px solid #385779; border-radius: 6px; background: rgb(3 35 77 / 72%); color: #E4EFF4; font-size: 12px; text-decoration: none; }

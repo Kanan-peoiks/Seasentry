@@ -1,37 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import styles from "./landing.module.css";
+import { useReveal } from "./useReveal";
 
 /**
- * Sea-breeze headline reveal: as the heading scrolls into view, a short ink bar
- * sweeps across each word in turn and the word goes from gray to ink.
- * At rest the gray still meets 3:1 for large text, so the heading is readable
- * before (or without) the animation; reduced motion shows the final state.
+ * Section heading that rises in word by word from behind its own baseline as it
+ * scrolls into view. The heading is fully readable before (or without) the
+ * animation, and under reduced motion it simply stays put.
+ * Screen readers get the sentence once; the per-word spans are visual only.
  */
 export default function RevealHeading({ text, className }: { text: string; className?: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) { setShown(true); io.disconnect(); }
-    }, { threshold: 0.6, rootMargin: "0px 0px -12% 0px" });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
+  const ref = useReveal<HTMLHeadingElement>();
   const words = text.split(/\s+/).filter(Boolean);
   return (
-    <h2 ref={ref} className={`${styles.reveal}${className ? ` ${className}` : ""}`} data-shown={shown}>
-      {words.map((word, i) => (
-        <span key={`${word}-${i}`}>
-          <span className={styles.revealWord} style={{ "--wi": i } as React.CSSProperties}>{word}</span>
-          {i < words.length - 1 ? " " : null}
-        </span>
-      ))}
+    <h2 ref={ref} className={`${styles.reveal}${className ? ` ${className}` : ""}`}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((word, i) => (
+          <span key={`${word}-${i}`}>
+            <span className={styles.revealMask}><span className={styles.revealWord} style={{ "--wi": i } as React.CSSProperties}>{word}</span></span>
+            {i < words.length - 1 ? " " : null}
+          </span>
+        ))}
+      </span>
     </h2>
   );
 }

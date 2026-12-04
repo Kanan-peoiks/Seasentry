@@ -424,11 +424,13 @@ export function createOceanScene(canvas: HTMLCanvasElement, fontFamily: string):
         ctx.beginPath(); ctx.moveTo(s, 0); ctx.lineTo(s, H); ctx.stroke();
         ctx.fillText(`${(50.0 + gx * 0.0009).toFixed(2)}°E`, s + 6, H - 14);
       }
+      // On wide screens the chapter text sits on the left: label the parallels just past it.
+      const latX = wide ? Math.min(48 + Math.min(520, W - 96) + 28, W * 0.6) : 12;
       for (let gy = 0; gy <= T; gy += step) {
         const s = toScreen(0, gy).y;
         if (s < 0 || s > H) continue;
         ctx.beginPath(); ctx.moveTo(0, s); ctx.lineTo(W, s); ctx.stroke();
-        ctx.fillText(`${(40.75 - gy * 0.0006).toFixed(2)}°N`, 12, s - 6);
+        ctx.fillText(`${(40.75 - gy * 0.0006).toFixed(2)}°N`, latX, s - 6);
       }
       ctx.restore();
     }

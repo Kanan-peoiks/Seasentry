@@ -1,0 +1,121 @@
+/* ==========================================================================
+   /detections: the dashboard's map-page frame (status row, map | side list)
+   with a filter strip, status colours and the synthetic SAR panel.
+   Loaded after sea-breeze.css; reuses its KPI, chip, card and tag language.
+   Status hues mirror STATUS_COLOR in lib/detections/mockSpills.ts.
+   ========================================================================== */
+
+:root {
+  --det-new: #EF4444;
+  --det-verified: #F59E0B;
+  --det-responding: #22B8CF;
+  --det-closed: #9CA3AF;
+  --det-rejected: #A78BFA;
+  /* Text-safe variants (≥ 4.5:1 on their tinted pill on white). */
+  --det-new-text: #B91C1C;
+  --det-verified-text: #92400E;
+  --det-responding-text: #0F6E86;
+  --det-rejected-text: #6D28D9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --det-new-text: #FCA5A5; --det-verified-text: #FCD34D; --det-responding-text: #67E8F9; --det-rejected-text: #C4B5FD; }
+}
+:root[data-theme="dark"] { --det-new-text: #FCA5A5; --det-verified-text: #FCD34D; --det-responding-text: #67E8F9; --det-rejected-text: #C4B5FD; }
+
+/* ── Honesty badge ───────────────────────────────────────────────────── */
+.demo-badge { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 10px; border: 1px solid #F59E0B; border-radius: 999px; background: #FEF3C7; color: #78350F; font-family: var(--sb-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.demo-badge--map { position: absolute; z-index: 1000; top: 12px; left: 12px; box-shadow: var(--sb-shadow); }
+.demo-badge--overlay { position: absolute; top: 8px; left: 8px; padding: 3px 8px; font-size: 9.5px; }
+
+/* ── KPI row: read-only tiles ────────────────────────────────────────── */
+.kpi--static { cursor: default; }
+.kpi--static:hover { transform: none; box-shadow: none; }
+.kpi:has(.kpi-value--text) .kpi-text { flex: none; }
+.kpi-value--text { min-width: 0; overflow: hidden; font-size: 16px; font-weight: 600; letter-spacing: -.015em; line-height: 1.2; text-align: right; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* ── Filter strip ────────────────────────────────────────────────────── */
+.det-filters { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; padding: 10px 16px 12px; border-bottom: 1px solid var(--glass-border); background: var(--bg-elevated); }
+.det-field { display: grid; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; font-family: var(--sb-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); }
+.det-field legend { margin-bottom: 4px; padding: 0; }
+.det-field .ui-input { height: 32px; min-height: 32px; padding: 0 10px; border-radius: 10px; background: var(--surface-muted); font-family: inherit; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--text-primary); font-family: system-ui, sans-serif; }
+.det-field select.ui-input { max-width: 180px; }
+.det-filters-toggle { display: none; }
+.det-field input[type="date"].ui-input { width: 136px; padding-right: 6px; }
+.det-field--range { width: 140px; }
+.det-field--range > span { display: flex; justify-content: space-between; gap: 8px; }
+.det-field--range output { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.det-field--range input { width: 100%; height: 32px; accent-color: var(--sb-teal); }
+.det-statuses .chips { gap: 4px; }
+.det-statuses .chip { height: 32px; padding: 0 10px; font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: 0; text-transform: none; }
+/* Toggle chips: on = ink text on a raised chip, off = muted with a hollow swatch. */
+.det-statuses .chip[aria-pressed="true"] { border-color: color-mix(in srgb, var(--text-primary) 30%, var(--glass-border)); color: var(--text-primary); }
+.det-statuses .chip[aria-pressed="false"] { border-style: dashed; background: transparent; color: var(--text-tertiary); }
+.det-statuses .chip[aria-pressed="false"] .det-swatch { background: transparent !important; box-shadow: inset 0 0 0 1.5px var(--text-tertiary); }
+.det-swatch { width: 8px; height: 8px; flex: none; border-radius: 50%; }
+.det-reset { height: 32px; margin-left: auto; }
+.det-reset:disabled { opacity: .5; cursor: default; }
+.det-reset:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ── Map ─────────────────────────────────────────────────────────────── */
+.det-map { background: #1E2024; }
+.det-map-banner { position: absolute; z-index: 1000; left: 50%; bottom: 28px; transform: translateX(-50%); margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--bg-elevated); color: var(--text-secondary); }
+.det-legend { max-width: calc(100% - 80px); }
+.det-legend li { flex-wrap: wrap; gap: 4px 12px; }
+.det-opacity-ramp { width: 28px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, rgb(239 68 68 / 25%), rgb(239 68 68 / 100%)); }
+.det-dot { display: block; border: 2px solid #111316; border-radius: 50%; background: color-mix(in srgb, var(--dot-color) calc(var(--dot-alpha) * 100%), #111316); box-shadow: 0 0 0 1px rgb(255 255 255 / 55%); transition: transform .15s; }
+.det-dot--rejected, .det-dot--closed { background: #111316; border-color: var(--dot-color); }
+.det-dot--selected { border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px var(--dot-color); }
+.det-dot--hover { transform: scale(1.35); border-color: #FFFFFF; }
+.det-outline { transition: fill-opacity .15s; }
+
+/* ── Status pills ────────────────────────────────────────────────────── */
+.det-pill { padding: 1px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+.det-pill--new { background: color-mix(in srgb, var(--det-new) 13%, transparent); color: var(--det-new-text); }
+.det-pill--verified { background: color-mix(in srgb, var(--det-verified) 16%, transparent); color: var(--det-verified-text); }
+.det-pill--responding { background: color-mix(in srgb, var(--det-responding) 16%, transparent); color: var(--det-responding-text); }
+.det-pill--closed { background: var(--surface-muted); color: var(--text-secondary); }
+.det-pill--rejected { background: color-mix(in srgb, var(--det-rejected) 15%, transparent); color: var(--det-rejected-text); }
+
+/* ── List ────────────────────────────────────────────────────────────── */
+.det-row .incident-row-sub { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
+.det-row .incident-row-sub time { margin-left: 0; }
+.det-row .incident-row-num { font-variant-numeric: tabular-nums; }
+.det-detail .side-scroll { overflow-y: auto; }
+.det-detail-head--new::before { background: linear-gradient(90deg, var(--det-new), #F97316); }
+.det-detail-head--verified::before { background: linear-gradient(90deg, var(--det-verified), #EAB308); }
+.det-detail-head--rejected::before { background: linear-gradient(90deg, var(--det-rejected), #818CF8); }
+.det-detail-head--closed::before { background: var(--det-closed); }
+.det-note { margin: 0; color: var(--text-tertiary); font-size: 12px; line-height: 1.5; }
+
+/* ── SAR panel ───────────────────────────────────────────────────────── */
+.sar-view { display: grid; gap: 8px; margin: 0; }
+.sar-frame { position: relative; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--glass-border); border-radius: var(--sb-radius); background: #0B0C0E; }
+.sar-frame[aria-busy="true"]::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #111316 0%, #1B1E22 50%, #111316 100%); background-size: 200% 100%; animation: sb-shimmer 1.4s linear infinite; }
+.sar-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+.sar-mask[hidden] { display: none; }
+.sar-scale { position: absolute; left: 10px; bottom: 10px; display: grid; gap: 3px; width: calc(100% - 20px); color: #FFFFFF; font-family: var(--sb-mono); font-size: 10.5px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+.sar-scale-bar { display: block; height: 4px; border: 1px solid #000; border-radius: 1px; background: #FFFFFF; }
+.sar-north { position: absolute; top: 8px; right: 10px; color: #FFFFFF; font-family: var(--sb-mono); font-size: 10.5px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+.sar-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; color: var(--text-tertiary); font-size: 12px; }
+.sar-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.sar-toggle input { width: 16px; height: 16px; margin: 0; accent-color: var(--sb-teal); }
+
+@media (max-width: 1023px) {
+  .det-filters { padding: 8px 12px 10px; gap: 8px 10px; }
+  .det-reset { margin-left: 0; }
+  .det-legend { bottom: 60px; }
+}
+@media (max-width: 760px) {
+  .det-filters-toggle { display: inline-flex; flex-shrink: 0; align-self: flex-start; margin: 8px 12px; }
+  .det-filters-toggle[aria-expanded="true"] { background: var(--surface-muted); color: var(--text-primary); }
+  .det-filters:not(.det-filters--open) { display: none; }
+  .det-field { flex: 1 1 140px; }
+  .det-field select.ui-input { max-width: none; }
+  .det-statuses { flex-basis: 100%; }
+  .det-legend li:last-child { display: none; }
+  .kpi-value--text { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sar-frame[aria-busy="true"]::after { animation: none; }
+  .det-dot { transition: none; }
+}

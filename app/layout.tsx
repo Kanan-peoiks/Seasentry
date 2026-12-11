@@ -6,6 +6,7 @@ import "./brand.css";
 import "./workspace.css";
 import "./ops.css";
 import "./sea-breeze.css";
+import "./detections.css";
 import { IncidentStoreProvider } from "@/lib/incident-store";
 import { NO_FLASH_THEME_SCRIPT } from "@/lib/theme";
 import { SessionProvider } from "@/lib/session";

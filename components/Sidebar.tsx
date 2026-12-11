@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronsLeft, ChevronsRight, FileBarChart, List, Map, Settings } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, FileBarChart, List, Map, ScanSearch, Settings } from "lucide-react";
 import { NAV_ROUTES, type NavId } from "@/lib/nav";
 import { useLanguage } from "@/lib/useLanguage";
 
-const NAV: { id: NavId; label: "map" | "incidents" | "reports" | "settings"; icon: React.ElementType }[] = [
+const NAV: { id: NavId; label: "map" | "detections" | "incidents" | "reports" | "settings"; icon: React.ElementType }[] = [
   { id: "dashboard", label: "map", icon: Map },
+  { id: "detections", label: "detections", icon: ScanSearch },
   { id: "incidents", label: "incidents", icon: List },
   { id: "reports", label: "reports", icon: FileBarChart },
   { id: "settings", label: "settings", icon: Settings },

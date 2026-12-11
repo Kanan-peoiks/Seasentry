@@ -16,7 +16,7 @@ type SessionValue = {
 };
 
 const SessionContext = createContext<SessionValue | null>(null);
-const WORKSPACE_PATHS = ["/dashboard", "/incidents", "/vessels", "/ai-analysis", "/response", "/reports", "/account", "/settings", "/admin"];
+const WORKSPACE_PATHS = ["/dashboard", "/detections", "/incidents", "/vessels", "/ai-analysis", "/response", "/reports", "/account", "/settings", "/admin"];
 
 export function isWorkspacePath(pathname: string): boolean {
   return WORKSPACE_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
